@@ -26,46 +26,17 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -p "${{ secrets.MASTERINTECH_SSH_PORT }}" -H "$SSH_HOST" >> ~/.ssh/known_hosts
 
-      - name: Test SSH connection
-        run: |
-          ssh -p "${{ secrets.MASTERINTECH_SSH_PORT }}" \
-            -i ~/.ssh/id_ed25519 \
-            -o StrictHostKeyChecking=no \
-            ${{ secrets.MASTERINTECH_SSH_USER }}@${{ secrets.MASTERINTECH_SSH_HOST }} \
-            "echo SSH connection successful"
-
-      - name: Deploy backend files
+      - name: Deploy backend, install dependencies, and restart
         run: |
           tar \
             --exclude='node_modules' \
             --exclude='.env' \
-            -czf backend.tar.gz \
-            -C server .
-
-          scp \
-            -P "${{ secrets.MASTERINTECH_SSH_PORT }}" \
-            -i ~/.ssh/id_ed25519 \
-            backend.tar.gz \
-            ${{ secrets.MASTERINTECH_SSH_USER }}@${{ secrets.MASTERINTECH_SSH_HOST }}:/home/sloaofao/masterintech-api/
-
+            --exclude='uploads' \
+            -czf - \
+            -C server . | \
           ssh \
             -p "${{ secrets.MASTERINTECH_SSH_PORT }}" \
             -i ~/.ssh/id_ed25519 \
+            -o StrictHostKeyChecking=no \
             ${{ secrets.MASTERINTECH_SSH_USER }}@${{ secrets.MASTERINTECH_SSH_HOST }} \
-            "cd /home/sloaofao/masterintech-api && tar -xzf backend.tar.gz && rm backend.tar.gz"
-
-      # - name: Install production dependencies
-      #   run: |
-      #     ssh \
-      #       -p "${{ secrets.MASTERINTECH_SSH_PORT }}" \
-      #       -i ~/.ssh/id_ed25519 \
-      #       ${{ secrets.MASTERINTECH_SSH_USER }}@${{ secrets.MASTERINTECH_SSH_HOST }} \
-      #       "source /home/sloaofao/nodevenv/masterintech-api/20/bin/activate && cd /home/sloaofao/masterintech-api && npm ci --omit=dev"
-
-      - name: Restart Node.js application
-        run: |
-          ssh \
-            -p "${{ secrets.MASTERINTECH_SSH_PORT }}" \
-            -i ~/.ssh/id_ed25519 \
-            ${{ secrets.MASTERINTECH_SSH_USER }}@${{ secrets.MASTERINTECH_SSH_HOST }} \
-            "touch /home/sloaofao/masterintech-api/tmp/restart.txt"
+            "mkdir -p /home/sloaofao/masterintech-api/tmp && cd /home/sloaofao/masterintech-api && tar -xzf - && source /home/sloaofao/nodevenv/masterintech-api/20/bin/activate && npm install --omit=dev && touch /home/sloaofao/masterintech-api/tmp/restart.txt"
