@@ -11681,3 +11681,48 @@ h2.landing-page__process-title {
   margin: 0 auto;
 }
 /* Custom 404 page end*/
+
+/* Blogs link in right-side navbar actions (overrides .design-nav-actions a button style) */
+.design-nav-actions a.design-nav-blogs-desktop {
+  position: relative;
+  background: transparent !important;
+  color: #fff !important;
+  font-family: "Intel One Mono", monospace !important;
+  padding: 0 0 8px 0;
+  margin-right: 18px;
+  border-radius: 0;
+}
+
+.design-nav-actions a.design-nav-blogs-desktop::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--cyan);
+  transition: width 0.22s ease;
+}
+
+.design-nav-actions a.design-nav-blogs-desktop:hover::after,
+.design-nav-actions a.design-nav-blogs-desktop:focus-visible::after {
+  width: 100%;
+}
+
+.design-nav-links a.design-nav-blogs-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .design-nav-actions a.design-nav-blogs-desktop {
+    display: none;
+  }
+
+  .design-nav-links a.design-nav-blogs-mobile {
+    display: block;
+  }
+}
+.design-nav {
+  z-index: 50;
+}

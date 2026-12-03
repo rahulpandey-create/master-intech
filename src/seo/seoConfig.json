@@ -1,0 +1,11 @@
+{
+  "site": {
+    "name": "Master Intech Solutions",
+    "url": "https://masterintechsolutions.com",
+    "logo": "/MasterIntechLogo.png",
+    "ogImage": "/og-image.jpg",
+    "locale": "en_IN",
+    "areaServed": "India",
+    "description": "Master Intech Solutions helps businesses build custom websites, web applications, AI automation solutions and digital experiences tailored to their needs."
+  }
+}

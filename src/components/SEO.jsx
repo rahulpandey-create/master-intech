@@ -1,5 +1,9 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { API } from "../admin/adminApi";
+import { buildBlogSchema } from "../seo/schemaBuilder";
+import { renderStructuredData, resolveContentSchema } from "../seo/schemaSettings";
+import seoConfig from "../seo/seoConfig.json";
 
 const BASE_URL = "https://masterintechsolutions.com";
 
@@ -238,6 +242,19 @@ const seoData = {
     ],
   },
 
+  "/blogs": {
+    title: "Blog | Master Intech Solutions",
+    description:
+      "Explore engineering insights, AI automation guides, web development strategies and updates from Master Intech Solutions.",
+    keywords: [
+      "Master Intech Blog",
+      "AI Automation",
+      "Web Development",
+      "Custom Portal Development",
+      "Digital Marketing",
+    ],
+  },
+
   "/thank-you": {
     title: "Thank You | Master Intech",
     description:
@@ -246,10 +263,123 @@ const seoData = {
   },
 };
 
+function upsertMeta(selector, attributes, content) {
+  let element = document.head.querySelector(selector);
+  if (content == null || content === "") {
+    element?.remove();
+    return;
+  }
+  if (!element) {
+    element = document.createElement("meta");
+    Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+    document.head.appendChild(element);
+  }
+  element.setAttribute("content", content);
+}
+
+function absoluteBlogImage(path) {
+  if (!path) return `${BASE_URL}/og-image.jpg`;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
 const SEO = () => {
   const location = useLocation();
 
   useEffect(() => {
+    let active = true;
+    const pathname = location.pathname;
+
+    if (pathname.startsWith("/admin")) {
+      const isLoginPage = pathname === "/admin/login";
+      document.title = isLoginPage
+        ? "Admin Login | Master Intech Solutions"
+        : "Content Management | Master Intech Solutions";
+      upsertMeta('meta[name="robots"]', { name: "robots" }, "noindex, nofollow");
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+      renderStructuredData(null);
+      return () => {
+        active = false;
+      };
+    }
+
+    const blogMatch = pathname.match(/^\/blogs\/([^/]+)\/?$/);
+    if (blogMatch) {
+      document.title = "Article | Master Intech Solutions";
+      upsertMeta('meta[name="robots"]', { name: "robots" }, "index, follow");
+      renderStructuredData(null);
+
+      fetch(`${API}/api/blogs/${encodeURIComponent(blogMatch[1])}`)
+        .then(async (response) => {
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(result.message || "Article not found");
+          return result.blog;
+        })
+        .then((blog) => {
+          if (!active) return;
+          const title = blog.meta_title || `${blog.title} | Master Intech Solutions`;
+          const description =
+            blog.meta_description ||
+            blog.excerpt ||
+            "Read this article from Master Intech Solutions.";
+          const canonicalUrl = `${BASE_URL}/blogs/${blog.slug}`;
+          const image = absoluteBlogImage(blog.featured_image);
+
+          document.title = title;
+          upsertMeta('meta[name="description"]', { name: "description" }, description);
+          upsertMeta('meta[name="robots"]', { name: "robots" }, "index, follow");
+
+          let canonicalLink = document.head.querySelector('link[rel="canonical"]');
+          if (!canonicalLink) {
+            canonicalLink = document.createElement("link");
+            canonicalLink.setAttribute("rel", "canonical");
+            document.head.appendChild(canonicalLink);
+          }
+          canonicalLink.setAttribute("href", canonicalUrl);
+
+          const ogTags = {
+            "og:title": title,
+            "og:description": description,
+            "og:url": canonicalUrl,
+            "og:type": "article",
+            "og:image": image,
+          };
+          Object.entries(ogTags).forEach(([property, content]) => {
+            upsertMeta(`meta[property="${property}"]`, { property }, content);
+          });
+
+          const twitterTags = {
+            "twitter:card": "summary_large_image",
+            "twitter:title": title,
+            "twitter:description": description,
+            "twitter:image": image,
+          };
+          Object.entries(twitterTags).forEach(([name, content]) => {
+            upsertMeta(`meta[name="${name}"]`, { name }, content);
+          });
+
+          const generatedSchema = buildBlogSchema(blog, canonicalUrl, {
+            site: seoConfig.site,
+            apiBase: API,
+          });
+          renderStructuredData(resolveContentSchema(blog, generatedSchema));
+        })
+        .catch(() => {
+          if (!active) return;
+          document.title = "Article Not Found | Master Intech Solutions";
+          upsertMeta('meta[name="robots"]', { name: "robots" }, "noindex, nofollow");
+          renderStructuredData(null);
+        });
+
+      return () => {
+        active = false;
+      };
+    }
+
+    // Clear blog-specific structured data & robots meta on non-blog routes
+    renderStructuredData(null);
+    upsertMeta('meta[name="robots"]', { name: "robots" }, null);
+
     const currentSEO = seoData[location.pathname] || {
       title: "Master Intech Solutions",
       description:
@@ -311,11 +441,11 @@ const SEO = () => {
     // ==========================================
 
     const canonicalUrl =
-  location.pathname === "/explore"
-    ? "https://enquiry.masterintechsolutions.com/explore"
-    : location.pathname === "/"
-      ? BASE_URL
-      : `${BASE_URL}${location.pathname}`;
+      location.pathname === "/explore"
+        ? "https://enquiry.masterintechsolutions.com/explore"
+        : location.pathname === "/"
+          ? BASE_URL
+          : `${BASE_URL}${location.pathname}`;
 
     let canonicalLink = document.head.querySelector(
       'link[rel="canonical"]'
@@ -478,6 +608,7 @@ const SEO = () => {
         "Cyber Security",
       "/startup-offer": "Startup Solutions",
       "/contact-us": "Contact Us",
+      "/blogs": "Blogs",
     };
 
     let breadcrumbSchemaScript = document.head.querySelector(
@@ -664,6 +795,10 @@ const SEO = () => {
     } else if (faqSchemaScript) {
       faqSchemaScript.remove();
     }
+
+    return () => {
+      active = false;
+    };
   }, [location.pathname]);
 
   return null;

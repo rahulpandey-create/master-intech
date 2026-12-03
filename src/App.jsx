@@ -4,6 +4,7 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
   useLocation,
 } from "react-router-dom";
 import logo from "./assets/logomaster.svg";
@@ -18,14 +19,6 @@ import Footer from "./components/home/Footer.jsx";
 import ScrollToTop from "./components/ScrollToTop";
 import ContactUsFigma from "./pages/LandingPage/LandingPage.jsx";
 import NotFound from "./pages/NotFound";
-
-const MASTER_INTECH_WHATSAPP_MESSAGE =
-  "Hi Master Intech Solutions, I’d like to get in touch with your team I have a question regarding your services and would like to discuss it further. Can we connect on WhatsApp?";
-
-const WHATSAPP_LINK = `https://wa.me/919878263393?text=${encodeURIComponent(
-  MASTER_INTECH_WHATSAPP_MESSAGE
-)}`;
-
 import arrowtopp from "./assets/arrowtopp.svg";
 import support from "./assets/support.svg";
 import AIIntelligentAutomation from "./pages/services/AIIntelligentAutomation";
@@ -36,6 +29,21 @@ import DigitalMarketing from "./pages/services/DigitalMarketing";
 import CyberSecurity from "./pages/services/CyberSecurity.jsx";
 import Portfolio from "./pages/Portfolio";
 import SEO from "./components/SEO";
+import AdminLogin from "./admin/AdminLogin";
+import AdminGuard from "./admin/AdminGuard";
+import AdminLayout from "./admin/AdminLayout";
+import BlogList from "./admin/BlogList";
+import BlogEditor from "./admin/BlogEditor";
+import BlogIndex from "./pages/Blogs/BlogIndex";
+import BlogArticle from "./pages/Blogs/BlogArticle";
+
+const MASTER_INTECH_WHATSAPP_MESSAGE =
+  "Hi Master Intech Solutions, I’d like to get in touch with your team I have a question regarding your services and would like to discuss it further. Can we connect on WhatsApp?";
+
+const WHATSAPP_LINK = `https://wa.me/919878263393?text=${encodeURIComponent(
+  MASTER_INTECH_WHATSAPP_MESSAGE
+)}`;
+
 const LANDING_PAGE_ROUTE = "/explore";
 const THANK_YOU_PAGE_ROUTE = "/thank-you";
 
@@ -48,6 +56,7 @@ function RouteChrome({
   onPopupWhatsAppClick,
   logo,
   support,
+  isAdminPath,
 }) {
   const location = useLocation();
 
@@ -57,24 +66,25 @@ function RouteChrome({
   const isThankYouPage =
     location.pathname.replace(/\/+$/, "") === THANK_YOU_PAGE_ROUTE;
 
-  // Close the popup if the visitor is on the landing page
+  // Close the popup if the visitor is on the landing page, thank-you page, or admin panel
   useEffect(() => {
-    if ((isLandingPage || isThankYouPage) && showPopup) {
+    if ((isLandingPage || isThankYouPage || isAdminPath) && showPopup) {
       setShowPopup(false);
     }
   }, [
     isLandingPage,
     isThankYouPage,
+    isAdminPath,
     showPopup,
     setShowPopup,
   ]);
 
-  // Open the popup 12 seconds after the visitor is on any page
+  // Open the popup 12 seconds after the visitor is on any public page
   // other than the landing page. Opens only once per visit.
   const popupSeen = useRef(false);
 
   useEffect(() => {
-    if (isLandingPage || isThankYouPage || popupSeen.current) return;
+    if (isLandingPage || isThankYouPage || isAdminPath || popupSeen.current) return;
 
     const timer = setTimeout(() => {
       popupSeen.current = true;
@@ -82,19 +92,23 @@ function RouteChrome({
     }, 12000);
 
     return () => clearTimeout(timer);
-  }, [isLandingPage, isThankYouPage, setShowPopup]);
+  }, [isLandingPage, isThankYouPage, isAdminPath, setShowPopup]);
 
   return (
     <>
-      {!isLandingPage && <DesignNav />}
+      {!isLandingPage && !isAdminPath && <DesignNav />}
 
-      <PageTransition>
-        {children}
-      </PageTransition>
+      {isAdminPath ? (
+        children
+      ) : (
+        <PageTransition>
+          {children}
+        </PageTransition>
+      )}
 
-      {!isLandingPage && <Footer />}
+      {!isLandingPage && !isAdminPath && <Footer />}
 
-      {!isLandingPage && (
+      {!isLandingPage && !isAdminPath && (
         <button
           onClick={onScrollToTop}
           className={`back-to-top-btn ${showBackToTop ? "visible" : ""
@@ -108,7 +122,7 @@ function RouteChrome({
         </button>
       )}
 
-      {!isLandingPage && showPopup && (
+      {!isLandingPage && !isAdminPath && showPopup && (
         <div className="contact-popup-overlay active">
           <div className="contact-popup-box">
 
@@ -155,11 +169,19 @@ function RouteChrome({
   );
 }
 
-function App() {
+function AppContent() {
+  const location = useLocation();
+  const isAdminPath = location.pathname.startsWith("/admin");
+
   const [showBackToTop, setShowBackToTop] = useState(false);
   const lenisRef = useRef(null);
 
   useEffect(() => {
+    if (isAdminPath) {
+      setShowBackToTop(false);
+      return undefined;
+    }
+
     // ==========================================
     // 1. LENIS SMOOTH SCROLL
     // ==========================================
@@ -255,7 +277,7 @@ function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [isAdminPath]);
 
   // ==========================================
   // SCROLL TO TOP HANDLER
@@ -293,7 +315,7 @@ function App() {
   };
 
   return (
-    <Router>
+    <>
       <ScrollToTop />
       <SEO />
 
@@ -305,14 +327,26 @@ function App() {
         onPopupWhatsAppClick={handlePopupWhatsAppClick}
         logo={logo}
         support={support}
+        isAdminPath={isAdminPath}
       >
         <Routes>
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route element={<AdminGuard />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Navigate to="/admin/blogs" replace />} />
+              <Route path="blogs" element={<BlogList />} />
+              <Route path="blogs/new" element={<BlogEditor />} />
+              <Route path="blogs/:id" element={<BlogEditor />} />
+            </Route>
+          </Route>
 
           <Route
             path="/"
             element={<Home />}
           />
-          <Route path="*" element={<NotFound />} />
+          <Route path="/blogs" element={<BlogIndex />} />
+          <Route path="/blogs/:slug" element={<BlogArticle />} />
+
           <Route
             path="/portfolio"
             element={<Portfolio />}
@@ -373,8 +407,17 @@ function App() {
             element={<ThankYou />}
           />
 
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </RouteChrome>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }
