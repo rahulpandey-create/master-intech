@@ -80,8 +80,8 @@ export default function BlogIndex() {
           >
             Practical guides on web development, custom portals, AI automation and digital growth.
           </div>
-          <div class="services-glow services-glow-1"></div>
-          <div class="services-glow services-glow-2"></div>
+          <div className="services-glow services-glow-1"></div>
+          <div className="services-glow services-glow-2"></div>
         </div>
 
       </section>
@@ -135,6 +135,7 @@ export default function BlogIndex() {
               >
                 All articles
               </button>
+              
               {categories.map((item) => (
                 <button
                   key={item}
@@ -143,7 +144,7 @@ export default function BlogIndex() {
                     setPage(1);
                   }}
                   className={`rounded-[8px] px-4 py-2 text-sm font-semibold transition ${category === item
-                      ? "bg-[#0d0e0f] text-white"
+                      ?"bg-[#00B2FF] text-[#161616]"
                       : "bg-transparent text-[#fff] hover:bg-slate-200 border border-[#464646]"
                     }`}
                 >
@@ -214,9 +215,9 @@ export default function BlogIndex() {
                       </div>
                       <Link
                         to={`/journal/${blog.slug}`}
-                        className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[00BBFF] transition group-hover:gap-3 group-hover:text-sky-600"
+                        className="mt-6 inline-flex items-center text-white gap-2 text-sm font-bold text-[00BBFF] transition group-hover:gap-3 group-hover:text-sky-600"
                       >
-                        Read article <ArrowRight size={17} classname="text-white" />
+                        Read article <ArrowRight size={17} className="text-white" />
                       </Link>
                     </div>
                   </article>

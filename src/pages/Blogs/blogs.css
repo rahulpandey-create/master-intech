@@ -43,7 +43,7 @@
 
 .blog-article-body {
   color: #334155;
-  font-family: Georgia, serif;
+  font-family: 'Inclusive Sans';
   font-size: 18px;
   line-height: 1.9;
   overflow-wrap: anywhere;
@@ -56,7 +56,7 @@
 .blog-article-body p {
   margin: 0 0 1.25em;
   color: #3f4d60;
-  font-family: Georgia, serif;
+  font-family: 'Inclusive Sans';
   font-size: 18px;
   line-height: 1.9;
 }
@@ -66,7 +66,7 @@
 .blog-article-body h4 {
   margin: 1.8em 0 .6em;
   color: #0f172a;
-  font-family: Georgia, serif;
+  font-family: 'Inclusive Sans';
   font-weight: 700;
   line-height: 1.25;
 }

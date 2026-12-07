@@ -119,8 +119,8 @@ export default function BlogArticle() {
       <section className="relative isolate flex min-h-[520px] items-end overflow-hidden bg-[#0d0e0f] sm:min-h-[600px]">
 
 
-        <div class="services-glow services-glow-1"></div>
-        <div class="services-glow services-glow-2"></div>
+        <div className="services-glow services-glow-1"></div>
+        <div className="services-glow services-glow-2"></div>
 
         <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-44 sm:px-8 sm:pb-16 sm:pt-48 text-center">
           <Link
@@ -136,12 +136,12 @@ export default function BlogArticle() {
               {blog.category || "Tech & AI"}
             </div>
 
-            <h1 className="mt-5 text-3xl font-semibold leading-[70px] text-white sm:text-5xl lg:text-6xl uppercase" style={{ fontFamily: "'Boldonse', sans-serif" }}>
+            <h1 className="mt-5 text-3xl font-semibold leading-[70px] text-white sm:text-5xl lg:text-[42px] w-[80%] m-auto uppercase" style={{ fontFamily: "'Boldonse', sans-serif" }}>
               {blog.title}
             </h1>
 
             {blog.excerpt && (
-              <div className="mt-5 max-w-full text-base leading-8 text-white/85 sm:text-lg">
+              <div className="mt-3 max-w-full text-base leading-8 text-white/85 sm:text-lg">
                 {blog.excerpt}
               </div>
             )}
@@ -174,7 +174,7 @@ export default function BlogArticle() {
                   src={heroImage}
                   alt={blog.featured_image_alt || ""}
                   fetchPriority="high"
-                  className="absolute inset-0 -z-20 h-full w-full object-cover"
+                  className=" mb-4 rounded-3xl"
                 />
               )}
               <div
@@ -197,7 +197,7 @@ export default function BlogArticle() {
               )}
             </div>
 
-            <aside className="space-y-5">
+            <aside className="space-y-5 bg-gray-100 p-3 rounded-3xl">
               <div className="rounded-2xl bg-[#0d0e0f] p-6 text-white">
                 <div className="text-xs font-bold uppercase tracking-[.18em] text-[#20c4f4]">
                   Master Intech Solutions
@@ -221,7 +221,7 @@ export default function BlogArticle() {
               </div>
 
               {related.length > 0 && (
-                <div className="rounded-2xl border border-slate-100 p-5">
+                <div className="rounded-2xl border border-slate-100 p-5 bg-white">
                   <h2 className="font-bold text-slate-900">More articles</h2>
 
                   <div className="mt-4 space-y-4">
@@ -232,7 +232,7 @@ export default function BlogArticle() {
                         className="group block"
                       >
                         <div className="text-xs text-slate-400">{item.category}</div>
-                        <h3 className="mt-1 text-sm font-semibold leading-6 text-slate-700 transition group-hover:text-sky-600">
+                        <h3 className="mt-1 text-sm font-semibold leading-6 text-slate-700 transition group-hover:text-[#20c4f4]">
                           {item.title}
                         </h3>
                       </Link>
