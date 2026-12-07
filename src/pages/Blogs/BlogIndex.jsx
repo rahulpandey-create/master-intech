@@ -130,12 +130,12 @@ export default function BlogIndex() {
                 }}
                 className={`rounded-[8px] px-4 py-2 text-sm font-semibold transition ${!category
                     ? "bg-[#00B2FF] text-[#161616]"
-                    : "bg-transparent text-[#fff] hover:bg-slate-200 border border-[#464646]"
+                    : "bg-transparent text-[#fff] hover:bg-slate-500 border border-[#464646]"
                   }`}
               >
                 All articles
               </button>
-              
+
               {categories.map((item) => (
                 <button
                   key={item}
@@ -145,7 +145,7 @@ export default function BlogIndex() {
                   }}
                   className={`rounded-[8px] px-4 py-2 text-sm font-semibold transition ${category === item
                       ?"bg-[#00B2FF] text-[#161616]"
-                      : "bg-transparent text-[#fff] hover:bg-slate-200 border border-[#464646]"
+                      : "bg-transparent text-[#fff] hover:bg-slate-500 border border-[#464646]"
                     }`}
                 >
                   {item}
