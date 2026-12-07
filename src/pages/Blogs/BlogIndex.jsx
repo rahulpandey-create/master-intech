@@ -142,9 +142,9 @@ export default function BlogIndex() {
                     setCategory(item);
                     setPage(1);
                   }}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${category === item
+                  className={`rounded-[8px] px-4 py-2 text-sm font-semibold transition ${category === item
                       ? "bg-[#0d0e0f] text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      : "bg-transparent text-[#fff] hover:bg-slate-200 border border-[#464646]"
                     }`}
                 >
                   {item}
@@ -214,9 +214,9 @@ export default function BlogIndex() {
                       </div>
                       <Link
                         to={`/journal/${blog.slug}`}
-                        className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-slate-900 transition group-hover:gap-3 group-hover:text-sky-600"
+                        className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-[00BBFF] transition group-hover:gap-3 group-hover:text-sky-600"
                       >
-                        Read article <ArrowRight size={17} />
+                        Read article <ArrowRight size={17} classname="text-white" />
                       </Link>
                     </div>
                   </article>
