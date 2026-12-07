@@ -176,7 +176,7 @@ export default function BlogIndex() {
                   className="blog-card group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-[0_12px_40px_rgba(15,23,42,.07)]"
                 >
                   <Link
-                    to={`/blogs/${blog.slug}`}
+                    to={`/journal/${blog.slug}`}
                     className="relative block aspect-[1.55] overflow-hidden bg-slate-100"
                   >
                     <img
@@ -202,13 +202,13 @@ export default function BlogIndex() {
                       </span>
                     </div>
                     <h3 className="mt-4 text-xl font-semibold leading-snug text-slate-900 transition group-hover:text-sky-600">
-                      <Link to={`/blogs/${blog.slug}`}>{blog.title}</Link>
+                      <Link to={`/journal/${blog.slug}`}>{blog.title}</Link>
                     </h3>
                     <div className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-slate-500">
                       {blog.excerpt}
                     </div>
                     <Link
-                      to={`/blogs/${blog.slug}`}
+                      to={`/journal/${blog.slug}`}
                       className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-slate-900 transition group-hover:gap-3 group-hover:text-sky-600"
                     >
                       Read article <ArrowRight size={17} />

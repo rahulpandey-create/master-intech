@@ -101,7 +101,7 @@ export default function BlogArticle() {
             {error || "The article may have been unpublished or removed."}
           </div>
           <Link
-            to="/blogs"
+            to="/journal"
             className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0d0e0f] px-5 py-3 text-sm font-semibold text-white"
           >
             <ArrowLeft size={16} />
@@ -130,7 +130,7 @@ export default function BlogArticle() {
 
         <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-44 sm:px-8 sm:pb-16 sm:pt-48">
           <Link
-            to="/blogs"
+            to="/journal"
             className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-white/90 transition hover:text-white"
           >
             <ArrowLeft size={16} />
@@ -226,7 +226,7 @@ export default function BlogArticle() {
                   {related.map((item) => (
                     <Link
                       key={item.id}
-                      to={`/blogs/${item.slug}`}
+                      to={`/journal/${item.slug}`}
                       className="group block"
                     >
                       <div className="text-xs text-slate-400">{item.category}</div>
@@ -253,7 +253,7 @@ export default function BlogArticle() {
 
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
-            to="/blogs"
+            to="/journal"
             className="rounded-full border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800"
           >
             More articles
