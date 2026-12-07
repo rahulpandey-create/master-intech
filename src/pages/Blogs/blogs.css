@@ -2,7 +2,7 @@
 .blog-article-page {
   background: #fff;
   font-family: "Inter", system-ui, -apple-system, sans-serif;
-  color: #0f172a;
+  color: #fefeff;
 }
 
 .blog-index-page p,
@@ -21,18 +21,15 @@
   font-weight: inherit;
 }
 
-.blog-index-hero {
-  position: relative;
-  overflow: hidden;
-  background-image: linear-gradient(90deg, rgba(13, 14, 15, .92), rgba(15, 23, 42, .78)), url('/og-image.jpg');
-  background-position: center;
-  background-size: cover;
-}
-
-.blog-index-hero-overlay {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 15%, rgba(32, 196, 244, .18), transparent 55%);
+.portfolio-project-hero {
+    /* min-height: 100vh; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 225px 50px 80px;
+    position: relative;
+    overflow: hidden;
+    background: #1f1f1f !important;
 }
 
 .blog-card {
@@ -141,4 +138,18 @@
   .blog-article-body p { font-size: 16px; }
   .blog-article-body h2 { font-size: 26px; }
   .blog-article-body h3 { font-size: 22px; }
+  .portfolio-project-hero {
+    /* min-height: 100vh; */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 136px 15px 42px;
+    position: relative;
+    overflow: hidden;
+    background: #1f1f1f !important;
+}
+.portfolio-project-hero h1 {
+    line-height: 1.85;
+  
+}
 }
