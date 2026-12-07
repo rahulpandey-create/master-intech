@@ -76,8 +76,8 @@ export default function DesignNav() {
           PORTFOLIO
         </Link>
 
-        <Link to="/blogs" className="design-nav-blogs-mobile" onClick={closeMenu}>
-          BLOGS
+        <Link to="/journals" className="design-nav-blogs-mobile" onClick={closeMenu}>
+          JOURNALS
         </Link>
 
       </div>
@@ -98,8 +98,8 @@ export default function DesignNav() {
       {/* ACTIONS */}
       <div className="design-nav-actions">
 
-        <Link to="/blogs" className="design-nav-blogs-desktop" onClick={closeMenu}>
-          BLOGS
+        <Link to="/journal" className="design-nav-blogs-desktop" onClick={closeMenu}>
+          JOURNAL
         </Link>
 
         <a

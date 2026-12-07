@@ -35,7 +35,7 @@ export default function Contact({
 
               <div>
                 <strong>Support</strong>
-                <span>+91-98782 63393 | +91-8968 085887</span>
+                <span>+91-98782 63393 | +91-89680 85887</span>
               </div>
             </div>
 

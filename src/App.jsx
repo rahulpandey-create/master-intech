@@ -344,8 +344,8 @@ function AppContent() {
             path="/"
             element={<Home />}
           />
-          <Route path="/blogs" element={<BlogIndex />} />
-          <Route path="/blogs/:slug" element={<BlogArticle />} />
+          <Route path="/journal" element={<BlogIndex />} />
+          <Route path="/journal/:slug" element={<BlogArticle />} />
 
           <Route
             path="/portfolio"

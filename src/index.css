@@ -37,3 +37,65 @@ input,
 textarea {
   font: inherit;
 }
+
+/* Ensure navbar sits above page heroes and JOURNAL link matches nav styling */
+.design-nav {
+  z-index: 50;
+}
+
+.design-nav-actions a.design-nav-journal-desktop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent !important;
+  color: #fff !important;
+  font-family: "Intel One Mono", monospace !important;
+  padding: 0 0 8px 0;
+  margin-right: 18px;
+  border-radius: 0;
+}
+
+.design-nav-actions a.design-nav-journal-desktop span {
+  color: inherit !important;
+  font-family: inherit !important;
+}
+
+.design-nav-journal-icon {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.design-nav-actions a.design-nav-journal-desktop::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0;
+  height: 2px;
+  transform: translateX(-50%);
+  background: var(--cyan);
+  transition: width 0.22s ease;
+}
+
+.design-nav-actions a.design-nav-journal-desktop:hover::after,
+.design-nav-actions a.design-nav-journal-desktop:focus-visible::after {
+  width: 100%;
+}
+
+.design-nav-links a.design-nav-journal-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .design-nav-actions a.design-nav-journal-desktop {
+    display: none;
+  }
+
+  .design-nav-links a.design-nav-journal-mobile {
+    display: inline-flex;
+    align-items: center;
+  }
+}
