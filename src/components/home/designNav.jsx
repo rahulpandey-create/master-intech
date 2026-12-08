@@ -1,5 +1,6 @@
 import { useState } from "react";
 import logo from "../../assets/logomaster.svg";
+import journal from "../../assets/journal.svg";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 export default function DesignNav() {
@@ -77,7 +78,7 @@ export default function DesignNav() {
         </Link>
 
         <Link to="/journals" className="design-nav-blogs-mobile" onClick={closeMenu}>
-          JOURNALS
+          <img src={journal} alt="book" /> JOURNALS
         </Link>
 
       </div>
@@ -98,7 +99,7 @@ export default function DesignNav() {
       {/* ACTIONS */}
       <div className="design-nav-actions">
 
-        <Link to="/journal" className="design-nav-blogs-desktop" onClick={closeMenu}>
+        <Link to="/journal" className="design-nav-blogs-desktop" onClick={closeMenu}><img src={journal} alt="book" className="journalicon" />
           JOURNAL
         </Link>
 
