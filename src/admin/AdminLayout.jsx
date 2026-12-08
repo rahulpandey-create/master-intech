@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { BookOpen, LogOut } from "lucide-react";
+import { BookOpen, LogOut, Images } from "lucide-react";
 import { adminRequest } from "./adminApi";
 import "./blogEditor.css";
 
@@ -27,12 +27,15 @@ export default function AdminLayout() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div>
             <div className="font-bold text-slate-900">Master Intech Admin</div>
-            <div className="text-xs text-slate-500">Blog Content Management</div>
+            <div className="text-xs text-slate-500">Content & Media Management</div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <nav aria-label="Admin sections" className="flex flex-wrap items-center gap-1">
               <NavLink to="/admin/blogs" className={navClass}>
                 <BookOpen size={16} /> Blogs
+              </NavLink>
+              <NavLink to="/admin/media" className={navClass}>
+                <Images size={16} /> Media Library
               </NavLink>
             </nav>
             <button

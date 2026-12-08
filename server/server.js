@@ -9,6 +9,7 @@ const path = require("path");
 const enquiryRoutes = require("./routes/enquiryRoutes");
 const adminAuthRoutes = require("./routes/adminAuthRoutes");
 const blogRoutes = require("./routes/blogRoutes");
+const mediaRoutes = require("./routes/mediaRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
@@ -62,6 +63,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/enquiries", enquiryRoutes);
 app.use("/api/admin", adminAuthRoutes);
 app.use("/api/blogs", blogRoutes);
+app.use("/api/media", mediaRoutes);
 
 app.use(errorHandler);
 

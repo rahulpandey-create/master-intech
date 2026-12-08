@@ -34,6 +34,7 @@ import AdminGuard from "./admin/AdminGuard";
 import AdminLayout from "./admin/AdminLayout";
 import BlogList from "./admin/BlogList";
 import BlogEditor from "./admin/BlogEditor";
+import MediaLibrary from "./admin/MediaLibrary";
 import BlogIndex from "./pages/Blogs/BlogIndex";
 import BlogArticle from "./pages/Blogs/BlogArticle";
 
@@ -337,6 +338,7 @@ function AppContent() {
               <Route path="blogs" element={<BlogList />} />
               <Route path="blogs/new" element={<BlogEditor />} />
               <Route path="blogs/:id" element={<BlogEditor />} />
+              <Route path="media" element={<MediaLibrary />} />
             </Route>
           </Route>
 

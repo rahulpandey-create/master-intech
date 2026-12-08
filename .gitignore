@@ -29,3 +29,7 @@ server/.env
 server/uploads/blogs/*
 !server/uploads/blogs/.gitkeep
 !server/uploads/blogs/.htaccess
+
+server/uploads/media/*
+!server/uploads/media/.gitkeep
+!server/uploads/media/.htaccess

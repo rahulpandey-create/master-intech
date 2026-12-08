@@ -7,6 +7,7 @@ import {
 import { API, adminRequest } from "./adminApi";
 import RichTextEditor from "./RichTextEditor";
 import SchemaSettings from "./SchemaSettings";
+import MediaPicker from "./MediaPicker";
 import { buildBlogSchema } from "../seo/schemaBuilder";
 import seoConfig from "../seo/seoConfig.json";
 import { formatJsonLdForEditor, validateJsonLd } from "../seo/schemaSettings";
@@ -80,6 +81,7 @@ export default function BlogEditor() {
   const [tagInput, setTagInput] = useState("");
   const [featuredFile, setFeaturedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(edit);
   const [error, setError] = useState("");
@@ -150,15 +152,15 @@ export default function BlogEditor() {
   async function uploadFeaturedImage(file) {
     if (!file) return;
     const formData = new FormData();
-    formData.append("image", file);
+    formData.append("images", file);
     setUploading(true);
     setError("");
     try {
-      const result = await adminRequest("/api/blogs/admin/upload-image", {
+      const result = await adminRequest("/api/media/upload", {
         method: "POST",
         body: formData,
       });
-      update("featured_image", result.path);
+      update("featured_image", result.items[0].file_path);
       setFeaturedFile(file);
       setNotice("Featured image uploaded.");
     } catch (err) {
@@ -329,7 +331,7 @@ export default function BlogEditor() {
                 </span>
                 <span className="mt-4 font-semibold text-slate-800">Click to upload a featured image</span>
                 <span className="mt-1 text-sm text-slate-500">
-                  JPG, PNG, WEBP or AVIF · Maximum 1 MB · Use WEBP for better performance
+                  JPG, PNG, WEBP or AVIF · Maximum 8 MB · Use WEBP for better performance
                 </span>
               </>
             )}
@@ -340,6 +342,7 @@ export default function BlogEditor() {
               onChange={(event) => uploadFeaturedImage(event.target.files?.[0])}
             />
           </label>
+          <button type="button" onClick={() => setMediaPickerOpen(true)} className="justify-self-start rounded-lg border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-700 hover:bg-sky-50">Choose from Media Library</button>
           {uploading && <div className="text-sm text-blue-700">Uploading image…</div>}
           {previewImage && (
             <button
@@ -524,6 +527,8 @@ export default function BlogEditor() {
   }
 
   return (
+    <>
+    <MediaPicker open={mediaPickerOpen} onClose={() => setMediaPickerOpen(false)} onSelect={(item) => { update("featured_image", item.file_path); update("featured_image_alt", item.alt_text || item.original_name.replace(/\.[^.]+$/, "")); setFeaturedFile(null); setNotice("Image selected from Media Library."); }} />
     <section className="mx-auto max-w-6xl">
       <Link
         to="/admin/blogs"
@@ -681,5 +686,6 @@ export default function BlogEditor() {
         </div>
       )}
     </section>
+    </>
   );
 }

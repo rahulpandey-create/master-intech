@@ -11,6 +11,7 @@ import {
   Underline as UnderlineIcon, Undo2, Unlink, FileCode2, Minus,
 } from "lucide-react";
 import { API, adminRequest } from "./adminApi";
+import MediaPicker from "./MediaPicker";
 
 function ToolButton({ title, active = false, onClick, children, disabled = false }) {
   return (
@@ -32,6 +33,7 @@ export default function RichTextEditor({ value, onChange }) {
   const [sourceMode, setSourceMode] = useState(false);
   const [source, setSource] = useState(value || "");
   const [uploading, setUploading] = useState(false);
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [editorStats, setEditorStats] = useState({ words: 0, readTime: 1 });
 
   const extensions = useMemo(
@@ -105,25 +107,40 @@ export default function RichTextEditor({ value, onChange }) {
     editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
   }
 
+  async function uploadInlineFile(file) {
+    if (!file || !editor) return;
+    if (!file.type.startsWith("image/")) return;
+    const formData = new FormData();
+    formData.append("images", file);
+    setUploading(true);
+    try {
+      const result = await adminRequest("/api/media/upload", { method: "POST", body: formData });
+      const item = result.items?.[0];
+      if (!item) throw new Error("The server did not return an uploaded image.");
+      const src = item.file_path.startsWith("http") ? item.file_path : `${API}${item.file_path}`;
+      editor.chain().focus().setImage({ src, alt: file.name.replace(/\.[^.]+$/, "") }).run();
+    } catch (error) { window.alert(error.message || "Image upload failed."); }
+    finally { setUploading(false); }
+  }
+
   async function uploadInlineImage(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    if (!file || !editor) return;
-    const formData = new FormData();
-    formData.append("image", file);
-    setUploading(true);
-    try {
-      const result = await adminRequest("/api/blogs/admin/upload-image", {
-        method: "POST",
-        body: formData,
-      });
-      const src = result.path?.startsWith("http") ? result.path : `${API}${result.path}`;
-      editor.chain().focus().setImage({ src, alt: file.name.replace(/\.[^.]+$/, "") }).run();
-    } catch (error) {
-      window.alert(error.message || "Image upload failed.");
-    } finally {
-      setUploading(false);
-    }
+    await uploadInlineFile(file);
+  }
+
+  async function handleEditorDrop(event) {
+    const file = Array.from(event.dataTransfer?.files || []).find((item) => item.type.startsWith("image/"));
+    if (!file) return;
+    event.preventDefault();
+    await uploadInlineFile(file);
+  }
+
+  async function handleEditorPaste(event) {
+    const file = Array.from(event.clipboardData?.items || []).map((item) => item.getAsFile()).find((item) => item?.type.startsWith("image/"));
+    if (!file) return;
+    event.preventDefault();
+    await uploadInlineFile(file);
   }
 
   if (!editor) {
@@ -135,6 +152,8 @@ export default function RichTextEditor({ value, onChange }) {
   }
 
   return (
+    <>
+    <MediaPicker open={mediaPickerOpen} onClose={() => setMediaPickerOpen(false)} onSelect={(item) => { const src = item.file_path.startsWith("http") ? item.file_path : `${API}${item.file_path}`; editor.chain().focus().setImage({ src, alt: item.alt_text || item.original_name }).run(); }} />
     <div className="blog-editor-shell">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eadfce] bg-[#fbfaf7] px-3 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-1">
@@ -172,7 +191,8 @@ export default function RichTextEditor({ value, onChange }) {
           <span className="blog-editor-divider" />
           <ToolButton title="Insert link" active={editor.isActive("link")} onClick={addLink}><Link2 size={18} /></ToolButton>
           <ToolButton title="Remove link" disabled={!editor.isActive("link")} onClick={() => editor.chain().focus().unsetLink().run()}><Unlink size={18} /></ToolButton>
-          <ToolButton title={uploading ? "Uploading image…" : "Insert image"} disabled={uploading} onClick={() => imageInputRef.current?.click()}><ImagePlus size={18} /></ToolButton>
+          <ToolButton title={uploading ? "Uploading image…" : "Upload image"} disabled={uploading} onClick={() => imageInputRef.current?.click()}><ImagePlus size={18} /></ToolButton>
+          <ToolButton title="Choose from Media Library" onClick={() => setMediaPickerOpen(true)}><ImagePlus size={18} /></ToolButton>
           <ToolButton title="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 size={18} /></ToolButton>
           <span className="blog-editor-divider" />
           <ToolButton title="Align left" active={editor.isActive({ textAlign: "left" })} onClick={() => editor.chain().focus().setTextAlign("left").run()}><AlignLeft size={18} /></ToolButton>
@@ -210,7 +230,7 @@ export default function RichTextEditor({ value, onChange }) {
           className="min-h-[520px] w-full resize-y border-0 bg-[#111827] p-6 font-mono text-sm leading-7 text-emerald-100 outline-none"
         />
       ) : (
-        <EditorContent editor={editor} />
+        <div onDropCapture={handleEditorDrop} onPasteCapture={handleEditorPaste}><EditorContent editor={editor} /></div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eadfce] bg-[#fbfaf7] px-5 py-3 text-sm text-slate-500">
         <span>{editorStats.words.toLocaleString()} words</span>
@@ -220,5 +240,6 @@ export default function RichTextEditor({ value, onChange }) {
         <div className="border-t bg-blue-50 px-5 py-2 text-xs text-blue-800">Uploading image…</div>
       )}
     </div>
+    </>
   );
 }
