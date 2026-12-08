@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
+import ImageNodeView, { ReactNodeViewRenderer } from "./ImageNodeView";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import { TableKit } from "@tiptap/extension-table";
@@ -47,7 +48,43 @@ export default function RichTextEditor({ value, onChange }) {
           HTMLAttributes: { target: "_blank", rel: "noopener noreferrer" },
         },
       }),
-      Image.configure({ inline: false, allowBase64: false }),
+      Image.extend({
+        addAttributes() {
+          return {
+            ...this.parent?.(),
+            width: {
+              default: 100,
+              parseHTML: (element) => {
+                const styleWidth = element.style.width || "";
+                const parsed = Number.parseFloat(styleWidth);
+                if (styleWidth.includes("%") && Number.isFinite(parsed)) return Math.min(100, Math.max(20, parsed));
+                return 100;
+              },
+              renderHTML: (attributes) => ({
+                "data-width": attributes.width,
+              }),
+            },
+            align: {
+              default: "center",
+              parseHTML: (element) => element.getAttribute("data-align") || "center",
+              renderHTML: (attributes) => ({ "data-align": attributes.align }),
+            },
+          };
+        },
+        addNodeView() {
+          return ReactNodeViewRenderer(ImageNodeView);
+        },
+        renderHTML({ HTMLAttributes }) {
+          const width = Number(HTMLAttributes["data-width"]) || 100;
+          const align = HTMLAttributes["data-align"] || "center";
+          const marginLeft = align === "right" || align === "center" ? "auto" : "0";
+          const marginRight = align === "left" || align === "center" ? "auto" : "0";
+          return ["img", {
+            ...HTMLAttributes,
+            style: `width: ${width}%; max-width: 100%; height: auto; display: block; margin-left: ${marginLeft}; margin-right: ${marginRight};`,
+          }];
+        },
+      }).configure({ inline: false, allowBase64: false }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       TableKit.configure({ table: { resizable: true } }),
       Placeholder.configure({ placeholder: "Start writing your article…" }),
