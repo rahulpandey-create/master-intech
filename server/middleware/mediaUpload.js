@@ -20,7 +20,7 @@ module.exports = multer({
       cb(null, `${Date.now()}-${crypto.randomBytes(10).toString("hex")}${ext}`);
     },
   }),
-  limits: { fileSize: 8 * 1024 * 1024, files: 20 },
+  limits: { fileSize: 1 * 1024 * 1024, files: 20 },
   fileFilter: (_req, file, cb) => {
     if (!extensions[file.mimetype]) return cb(new Error("Only JPG, PNG, WEBP and AVIF images are allowed."));
     cb(null, true);

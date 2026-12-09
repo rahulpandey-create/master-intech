@@ -50,6 +50,9 @@ import strawberry from "../assets/strawberry.png";
 import diversitys from "../assets/diversitys.png";
 import comingsoon from "../assets/comingsoon.png";
 import aboutImage from "../assets/codrrr.gif";
+import Shyf from "../assets/Shyf.png";
+import rebbelsatori from "../assets/rebbelsatori.png";
+import nestroam from "../assets/nestroam.png";
 
 const projectGroups = [
   {
@@ -72,6 +75,10 @@ const projectGroups = [
       {
         image: chamundi,
         label: "Chamundi — CMS",
+      },
+      {
+        image: rebbelsatori,
+        label: "rebbelsatori — CMS",
       },
       {
         image: celegence,
@@ -186,48 +193,56 @@ const projectGroups = [
     title: "Ui/UX Design",
     projects: [
       {
+        image: Shyf,
+        label: "SHYF | Shopify",
+      },
+      {
+        image: nestroam,
+        label: "Nestroam | Shopify",
+      },
+      {
         image: infraoptics,
-        label: "Ui/Ux Design",
+        label: "Infraoptics",
       },
       {
         image: thewaya,
-        label: "Ui/Ux Design",
+        label: "THE WAYA",
       },
       {
         image: jacaranda,
-        label: "Ui/Ux Design",
+        label: "JACARANDA",
       },
       {
         image: smartbol,
-        label: "Ui/Ux Design",
+        label: "SmartBol",
       },
       {
         image: verito,
-        label: "Ui/Ux Design",
+        label: "Verito",
       },
       {
         image: fastrack,
-        label: "Ui/Ux Design",
+        label: "Fastrack",
       },
       {
         image: medisync,
-        label: "Ui/Ux Design",
+        label: "MediSync",
       },
       {
         image: bryanstrohmone,
-        label: "Ui/Ux Design",
+        label: "Bryanstrohmone",
       },
       {
         image: hindustanasrologyone,
-        label: "Ui/Ux Design",
+        label: "Hindustanastrology",
       },
       {
         image: shipforma,
-        label: "Ui/Ux Design",
+        label: "Shipforma",
       },
       {
         image: diversity,
-        label: "Ui/Ux Design",
+        label: "Deversity",
       },
       {
         image: property,
@@ -235,7 +250,7 @@ const projectGroups = [
       },
       {
         image: kreative,
-        label: "Ui/Ux Design",
+        label: "Kreative Access", 
       },
     ],
   },

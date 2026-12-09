@@ -15,6 +15,7 @@
   --shell: 1244px;
 }
 
+
 a.cyan-button.hero-fade-in.hero-delay-3.btnn {
   font-family: "Inter";
   width: 32%;
@@ -156,7 +157,7 @@ span.socialmedialinks1 img:hover {
 
 .design-nav-links a {
   position: relative;
-  padding-bottom: 8px;
+  padding-bottom: 0px;
 }
 
 .design-nav-links a::after {
@@ -11687,9 +11688,11 @@ h2.landing-page__process-title {
   background: transparent !important;
   color: #fff !important;
   font-family: "Intel One Mono", monospace !important;
-  padding: 0 0 8px 0;
+  padding: 0 0 0px 0;
   margin-right: 18px;
   border-radius: 0;
+  display: flex;
+  gap: 6px;
 }
 
 .design-nav-actions a.design-nav-blogs-desktop::after {
@@ -11708,6 +11711,10 @@ h2.landing-page__process-title {
 .design-nav-actions a.design-nav-blogs-desktop:focus-visible::after {
   width: 100%;
 }
+img.journalicon {
+    position: relative;
+    top: 0.5px;
+}
 
 .design-nav-links a.design-nav-blogs-mobile {
   display: none;
@@ -11718,9 +11725,11 @@ h2.landing-page__process-title {
     display: none;
   }
 
-  .design-nav-links a.design-nav-blogs-mobile {
+ .design-nav-links a.design-nav-blogs-mobile {
     display: block;
-  }
+    display: flex;
+    gap: 7px;
+}
 }
 .design-nav {
   z-index: 50;

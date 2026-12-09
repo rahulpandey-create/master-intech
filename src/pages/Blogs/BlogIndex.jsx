@@ -87,39 +87,8 @@ export default function BlogIndex() {
       </section>
 
       <section className="bg-[#161616]">
-        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
-          <div className="text-center gap-6 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-
-              <h2
-                className="mt-1 text-3xl font-semibold text-[#fff] sm:text-4xl uppercase"
-                style={{ fontFamily: "'Boldonse', sans-serif" }}
-              >
-                Latest articles &amp; guides
-              </h2>
-              <div className="mt-5 mb-8 text-white/85" style={{ fontFamily: "'Intel One Mono', monospace" }}>
-                Explore engineering notes, product strategies and technical deep dives from our team.
-              </div>
-            </div>
-            <form
-              onSubmit={submitSearch}
-              className="flex w-full max-w-md gap-2  border-b border-[#08b0fd] bg-transparent p-2 shadow-sm m-auto"
-            >
-              <label className="flex min-w-0 flex-1 items-center gap-2 pl-2">
-                
-                <span className="sr-only">Search blog articles</span>
-                <input
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search articles…"
-                  className="w-full border-0 bg-transparent py-2 text-sm text-[#fff] outline-none"
-                />
-              </label>
-              <button className=" px-4 py-2 text-sm font-semibold text-white transition cursor-pointer hover:text-[#fff]" type="submit">
-                <Search size={24} className="shrink-0 text-[#08b0fd] hover:text-[#fff] duration-150" />
-              </button>
-            </form>
-          </div>
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-14">
+          
 
           {categories.length > 0 && (
             <div className="mt-8 flex flex-wrap gap-2">
