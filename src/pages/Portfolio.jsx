@@ -50,7 +50,7 @@ import strawberry from "../assets/strawberry.png";
 import diversitys from "../assets/diversitys.png";
 import comingsoon from "../assets/comingsoon.png";
 import aboutImage from "../assets/codrrr.gif";
-import Shyf from "../assets/Shyf.png";
+import shyf from "../assets/shyf.png";
 import rebbelsatori from "../assets/rebbelsatori.png";
 import nestroam from "../assets/nestroam.png";
 
@@ -193,7 +193,7 @@ const projectGroups = [
     title: "Ui/UX Design",
     projects: [
       {
-        image: Shyf,
+        image: shyf,
         label: "SHYF | Shopify",
       },
       {
