@@ -122,7 +122,7 @@ export default function BlogArticle() {
         <div className="services-glow services-glow-1"></div>
         <div className="services-glow services-glow-2"></div>
 
-        <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-44 sm:px-8 sm:pb-16 sm:pt-48 text-center">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-12 pt-31 md:pt-44 sm:px-8 sm:pb-16 sm:pt-48 text-center">
           <Link
             to="/journal"
             className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-white/90 transition hover:text-white"
@@ -136,7 +136,7 @@ export default function BlogArticle() {
               {blog.category || "Tech & AI"}
             </div>
 
-            <h1 className="mt-5 text-3xl font-semibold leading-[70px] text-white sm:text-5xl lg:text-[42px] w-[80%] m-auto uppercase" style={{ fontFamily: "'Boldonse', sans-serif" }}>
+            <h1 className="mt-5 text-2xl md:text-3xl font-semibold leading-[48px] md:leading-[70px] text-white sm:text-5xl lg:text-[42px] w-[80%] m-auto uppercase" style={{ fontFamily: "'Boldonse', sans-serif" }}>
               {blog.title}
             </h1>
 
@@ -197,7 +197,7 @@ export default function BlogArticle() {
               )}
             </div>
 
-            <aside className="space-y-5 bg-gray-100 p-3 rounded-3xl">
+            <aside className="space-y-5 bg-gray-100 p-3 rounded-3xl h-fit">
               <div className="rounded-2xl bg-[#0d0e0f] p-6 text-white">
                 <div className="text-xs font-bold uppercase tracking-[.18em] text-[#20c4f4]">
                   Master Intech Solutions
