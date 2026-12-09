@@ -11,7 +11,7 @@ import {
   Underline as UnderlineIcon, Undo2, Unlink, FileCode2, Minus,
 } from "lucide-react";
 import { API, adminRequest } from "./adminApi";
-import MediaPicker from "./MediaPicker";
+import InternalLinkPicker from "./InternalLinkPicker";
 
 function ToolButton({ title, active = false, onClick, children, disabled = false }) {
   return (
@@ -31,9 +31,9 @@ function ToolButton({ title, active = false, onClick, children, disabled = false
 export default function RichTextEditor({ value, onChange }) {
   const imageInputRef = useRef(null);
   const [sourceMode, setSourceMode] = useState(false);
+  const [linkPickerOpen, setLinkPickerOpen] = useState(false);
   const [source, setSource] = useState(value || "");
   const [uploading, setUploading] = useState(false);
-  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const [editorStats, setEditorStats] = useState({ words: 0, readTime: 1 });
 
   const extensions = useMemo(
@@ -60,6 +60,14 @@ export default function RichTextEditor({ value, onChange }) {
     content: value || "",
     immediatelyRender: false,
     editorProps: {
+      handleKeyDown: (_view, event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          setLinkPickerOpen(true);
+          return true;
+        }
+        return false;
+      },
       attributes: {
         class: "blog-tiptap-content",
         "aria-label": "Article content editor",
@@ -96,51 +104,28 @@ export default function RichTextEditor({ value, onChange }) {
   }
 
   function addLink() {
-    if (!editor) return;
-    const previous = editor.getAttributes("link").href;
-    const href = window.prompt("Enter the link URL", previous || "https://");
-    if (href === null) return;
-    if (!href.trim()) {
-      editor.chain().focus().extendMarkRange("link").unsetLink().run();
-      return;
-    }
-    editor.chain().focus().extendMarkRange("link").setLink({ href: href.trim() }).run();
-  }
-
-  async function uploadInlineFile(file) {
-    if (!file || !editor) return;
-    if (!file.type.startsWith("image/")) return;
-    const formData = new FormData();
-    formData.append("images", file);
-    setUploading(true);
-    try {
-      const result = await adminRequest("/api/media/upload", { method: "POST", body: formData });
-      const item = result.items?.[0];
-      if (!item) throw new Error("The server did not return an uploaded image.");
-      const src = item.file_path.startsWith("http") ? item.file_path : `${API}${item.file_path}`;
-      editor.chain().focus().setImage({ src, alt: file.name.replace(/\.[^.]+$/, "") }).run();
-    } catch (error) { window.alert(error.message || "Image upload failed."); }
-    finally { setUploading(false); }
+    if (editor) setLinkPickerOpen(true);
   }
 
   async function uploadInlineImage(event) {
     const file = event.target.files?.[0];
     event.target.value = "";
-    await uploadInlineFile(file);
-  }
-
-  async function handleEditorDrop(event) {
-    const file = Array.from(event.dataTransfer?.files || []).find((item) => item.type.startsWith("image/"));
-    if (!file) return;
-    event.preventDefault();
-    await uploadInlineFile(file);
-  }
-
-  async function handleEditorPaste(event) {
-    const file = Array.from(event.clipboardData?.items || []).map((item) => item.getAsFile()).find((item) => item?.type.startsWith("image/"));
-    if (!file) return;
-    event.preventDefault();
-    await uploadInlineFile(file);
+    if (!file || !editor) return;
+    const formData = new FormData();
+    formData.append("image", file);
+    setUploading(true);
+    try {
+      const result = await adminRequest("/api/blogs/admin/upload-image", {
+        method: "POST",
+        body: formData,
+      });
+      const src = result.path?.startsWith("http") ? result.path : `${API}${result.path}`;
+      editor.chain().focus().setImage({ src, alt: file.name.replace(/\.[^.]+$/, "") }).run();
+    } catch (error) {
+      window.alert(error.message || "Image upload failed.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   if (!editor) {
@@ -152,8 +137,6 @@ export default function RichTextEditor({ value, onChange }) {
   }
 
   return (
-    <>
-    <MediaPicker open={mediaPickerOpen} onClose={() => setMediaPickerOpen(false)} onSelect={(item) => { const src = item.file_path.startsWith("http") ? item.file_path : `${API}${item.file_path}`; editor.chain().focus().setImage({ src, alt: item.alt_text || item.original_name }).run(); }} />
     <div className="blog-editor-shell">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eadfce] bg-[#fbfaf7] px-3 py-3 sm:px-5">
         <div className="flex flex-wrap items-center gap-1">
@@ -191,8 +174,7 @@ export default function RichTextEditor({ value, onChange }) {
           <span className="blog-editor-divider" />
           <ToolButton title="Insert link" active={editor.isActive("link")} onClick={addLink}><Link2 size={18} /></ToolButton>
           <ToolButton title="Remove link" disabled={!editor.isActive("link")} onClick={() => editor.chain().focus().unsetLink().run()}><Unlink size={18} /></ToolButton>
-          <ToolButton title={uploading ? "Uploading image…" : "Upload image"} disabled={uploading} onClick={() => imageInputRef.current?.click()}><ImagePlus size={18} /></ToolButton>
-          <ToolButton title="Choose from Media Library" onClick={() => setMediaPickerOpen(true)}><ImagePlus size={18} /></ToolButton>
+          <ToolButton title={uploading ? "Uploading image…" : "Insert image"} disabled={uploading} onClick={() => imageInputRef.current?.click()}><ImagePlus size={18} /></ToolButton>
           <ToolButton title="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 size={18} /></ToolButton>
           <span className="blog-editor-divider" />
           <ToolButton title="Align left" active={editor.isActive({ textAlign: "left" })} onClick={() => editor.chain().focus().setTextAlign("left").run()}><AlignLeft size={18} /></ToolButton>
@@ -230,7 +212,7 @@ export default function RichTextEditor({ value, onChange }) {
           className="min-h-[520px] w-full resize-y border-0 bg-[#111827] p-6 font-mono text-sm leading-7 text-emerald-100 outline-none"
         />
       ) : (
-        <div onDropCapture={handleEditorDrop} onPasteCapture={handleEditorPaste}><EditorContent editor={editor} /></div>
+        <EditorContent editor={editor} />
       )}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eadfce] bg-[#fbfaf7] px-5 py-3 text-sm text-slate-500">
         <span>{editorStats.words.toLocaleString()} words</span>
@@ -239,7 +221,7 @@ export default function RichTextEditor({ value, onChange }) {
       {uploading && (
         <div className="border-t bg-blue-50 px-5 py-2 text-xs text-blue-800">Uploading image…</div>
       )}
+      {linkPickerOpen && <InternalLinkPicker editor={editor} onClose={() => setLinkPickerOpen(false)} />}
     </div>
-    </>
   );
 }
