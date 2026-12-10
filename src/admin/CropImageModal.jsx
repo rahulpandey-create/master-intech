@@ -1,95 +1,227 @@
-import { useCallback, useState } from "react";
-import Cropper from "react-easy-crop";
-import "react-easy-crop/react-easy-crop.css";
-import { X, ZoomIn, ZoomOut, RotateCcw, Check } from "lucide-react";
+import { useRef, useState } from "react";
+import ReactCrop, { centerCrop, makeAspectCrop } from "react-image-crop";
+import "react-image-crop/dist/ReactCrop.css";
+import { Check, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 
-function createCroppedImage(imageSrc, pixelCrop) {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(pixelCrop.width);
-      canvas.height = Math.round(pixelCrop.height);
-      const context = canvas.getContext("2d");
-      if (!context) return reject(new Error("Could not create the crop canvas."));
-      context.drawImage(
-        image,
-        pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height,
-        0, 0, canvas.width, canvas.height
-      );
-      canvas.toBlob((blob) => {
-        if (!blob) return reject(new Error("Could not export the cropped image."));
-        resolve(blob);
-      }, "image/jpeg", 0.92);
-    };
-    image.onerror = () => reject(new Error("Could not load this image for cropping."));
-    image.src = imageSrc;
-  });
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
 }
 
-export default function CropImageModal({ src, onClose, onApply }) {
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
+function createCropFromPercent(crop) {
+  if (!crop) return null;
+
+  return {
+    unit: "%",
+    x: clamp(Number(crop.x) || 0, 0, 100),
+    y: clamp(Number(crop.y) || 0, 0, 100),
+    width: clamp(Number(crop.width) || 0, 0, 100),
+    height: clamp(Number(crop.height) || 0, 0, 100),
+  };
+}
+
+function isFullImage(crop) {
+  return (
+    crop.x <= 0.01 &&
+    crop.y <= 0.01 &&
+    crop.width >= 99.99 &&
+    crop.height >= 99.99
+  );
+}
+
+export default function CropImageModal({ src, initialCrop, onClose, onApply }) {
+  const imgRef = useRef(null);
+  const [crop, setCrop] = useState({ unit: "%", x: 10, y: 10, width: 80, height: 80 });
+  const [completedCrop, setCompletedCrop] = useState(null);
+  const [aspect, setAspect] = useState(undefined);
   const [zoom, setZoom] = useState(1);
-  const [aspect, setAspect] = useState(0);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const onCropComplete = useCallback((_area, pixels) => setCroppedAreaPixels(pixels), []);
+  function initializeCrop(image) {
+    imgRef.current = image;
+
+    const savedCrop = createCropFromPercent(initialCrop);
+    const startingCrop = savedCrop && savedCrop.width > 0 && savedCrop.height > 0
+      ? savedCrop
+      : centerCrop(
+          { unit: "%", width: 80, height: 80 },
+          image.naturalWidth,
+          image.naturalHeight
+        );
+
+    setCrop(startingCrop);
+    setCompletedCrop(startingCrop);
+  }
+
+  function handleAspectChange(event) {
+    const value = event.target.value;
+    const nextAspect = value === "free" ? undefined : Number(value);
+    setAspect(nextAspect);
+    setError("");
+
+    const image = imgRef.current;
+    if (!image) return;
+
+    const nextCrop = nextAspect
+      ? centerCrop(
+          makeAspectCrop(
+            { unit: "%", width: 80 },
+            nextAspect,
+            image.naturalWidth,
+            image.naturalHeight
+          ),
+          image.naturalWidth,
+          image.naturalHeight
+        )
+      : centerCrop(
+          { unit: "%", width: 80, height: 80 },
+          image.naturalWidth,
+          image.naturalHeight
+        );
+
+    setCrop(nextCrop);
+    setCompletedCrop(nextCrop);
+  }
 
   async function applyCrop() {
-    if (!croppedAreaPixels) return;
+    if (!completedCrop || !imgRef.current) {
+      setError("Please select a crop area.");
+      return;
+    }
+
     setSaving(true);
     setError("");
+
     try {
-      const blob = await createCroppedImage(src, croppedAreaPixels);
-      await onApply(blob);
+      if (isFullImage(completedCrop)) {
+        await onApply(null);
+      } else {
+        const x = clamp(Number(completedCrop.x), 0, 100);
+        const y = clamp(Number(completedCrop.y), 0, 100);
+        const width = clamp(Number(completedCrop.width), 0, 100 - x);
+        const height = clamp(Number(completedCrop.height), 0, 100 - y);
+
+        if (!width || !height) throw new Error("Please select a valid crop area.");
+
+        const image = imgRef.current;
+        const cropAspect =
+          (image.naturalWidth * (width / 100)) /
+          (image.naturalHeight * (height / 100));
+
+        await onApply({ x, y, width, height, aspect: cropAspect });
+      }
+
       onClose();
     } catch (err) {
-      setError(err.message || "Cropping failed. Please try again.");
+      setError(err.message || "Could not apply the crop. Please try again.");
     } finally {
       setSaving(false);
     }
   }
 
+  function resetCrop() {
+    const fullImageCrop = { unit: "%", x: 0, y: 0, width: 100, height: 100 };
+    setAspect(undefined);
+    setZoom(1);
+    setCrop(fullImageCrop);
+    setCompletedCrop(fullImageCrop);
+    setError("");
+  }
+
   return (
-    <div className="cms-crop-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div
+      className="cms-crop-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget && !saving) onClose();
+      }}
+    >
       <section className="cms-crop-dialog" role="dialog" aria-modal="true" aria-label="Crop image">
         <header className="cms-crop-header">
-          <div><h2>Crop image</h2><p>Drag the image and adjust the crop area.</p></div>
-          <button type="button" onClick={onClose} aria-label="Close crop tool"><X size={20} /></button>
+          <div>
+            <h2>Crop Image</h2>
+            <p>Drag the corners or edges to adjust the crop area. The original media file will remain unchanged.</p>
+          </div>
+          <button type="button" onClick={onClose} disabled={saving} aria-label="Close crop tool">
+            <X size={20} />
+          </button>
         </header>
+
         <div className="cms-crop-stage">
-          <Cropper
-            image={src}
-            crop={crop}
-            zoom={zoom}
-            aspect={aspect || undefined}
-            onCropChange={setCrop}
-            onZoomChange={setZoom}
-            onCropComplete={onCropComplete}
-            restrictPosition
-            showGrid
-          />
+          <div
+            className="cms-crop-image-container"
+            style={{ transform: `scale(${zoom})`, transformOrigin: "center" }}
+          >
+            <ReactCrop
+              crop={crop}
+              onChange={(_, percentCrop) => setCrop(percentCrop)}
+              onComplete={(_, percentCrop) => setCompletedCrop(percentCrop)}
+              aspect={aspect}
+              keepSelection
+              ruleOfThirds
+            >
+              <img
+                ref={imgRef}
+                src={src}
+                alt="Image to crop"
+                onLoad={(event) => initializeCrop(event.currentTarget)}
+                crossOrigin="anonymous"
+                style={{
+                  display: "block",
+                  maxWidth: "100%",
+                  maxHeight: "55vh",
+                  width: "auto",
+                  height: "auto",
+                }}
+              />
+            </ReactCrop>
+          </div>
         </div>
+
         <div className="cms-crop-tools">
-          <label className="cms-crop-ratio">Aspect ratio
-            <select value={aspect} onChange={(event) => setAspect(Number(event.target.value))}>
-              <option value={0}>Free</option>
-              <option value={1}>1:1</option>
-              <option value={1.333333}>4:3</option>
-              <option value={1.5}>3:2</option>
-              <option value={1.777778}>16:9</option>
+          <label className="cms-crop-ratio">
+            Aspect Ratio
+            <select value={aspect ?? "free"} onChange={handleAspectChange} disabled={saving}>
+              <option value="free">Free</option>
+              <option value="1">1:1</option>
+              <option value="1.333333">4:3</option>
+              <option value="1.5">3:2</option>
+              <option value="1.777778">16:9</option>
             </select>
           </label>
-          <div className="cms-crop-zoom"><ZoomOut size={16} /><input aria-label="Zoom image" type="range" min="1" max="3" step="0.05" value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /><ZoomIn size={16} /><span>{zoom.toFixed(1)}×</span></div>
-          <button type="button" className="cms-crop-reset" onClick={() => { setCrop({ x: 0, y: 0 }); setZoom(1); setAspect(0); }}><RotateCcw size={15} /> Reset</button>
+
+          <div className="cms-crop-zoom">
+            <ZoomOut size={16} />
+            <input
+              aria-label="Zoom image"
+              type="range"
+              min="1"
+              max="3"
+              step="0.05"
+              value={zoom}
+              onChange={(event) => setZoom(Number(event.target.value))}
+              disabled={saving}
+            />
+            <ZoomIn size={16} />
+            <span>{zoom.toFixed(1)}×</span>
+          </div>
+
+          <button type="button" className="cms-crop-reset" onClick={resetCrop} disabled={saving}>
+            <RotateCcw size={15} />
+            Restore full image
+          </button>
         </div>
+
         {error && <p className="cms-crop-error">{error}</p>}
+
         <footer className="cms-crop-footer">
-          <button type="button" className="cms-crop-cancel" onClick={onClose} disabled={saving}>Cancel</button>
-          <button type="button" className="cms-crop-apply" onClick={applyCrop} disabled={saving || !croppedAreaPixels}><Check size={16} /> {saving ? "Applying…" : "Apply crop"}</button>
+          <button type="button" className="cms-crop-cancel" onClick={onClose} disabled={saving}>
+            Cancel
+          </button>
+          <button type="button" className="cms-crop-apply" onClick={applyCrop} disabled={saving || !completedCrop}>
+            <Check size={16} />
+            {saving ? "Applying…" : "Apply Crop"}
+          </button>
         </footer>
       </section>
     </div>

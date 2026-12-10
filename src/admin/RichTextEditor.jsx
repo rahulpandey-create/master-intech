@@ -12,7 +12,15 @@ import {
   Underline as UnderlineIcon, Undo2, Unlink, FileCode2, Minus,
 } from "lucide-react";
 import { API, adminRequest } from "./adminApi";
+import MediaPicker from "./MediaPicker";
 import InternalLinkPicker from "./InternalLinkPicker";
+
+function readOptionalNumber(element, attributeName) {
+  const raw = element.getAttribute(attributeName);
+  if (raw === null || raw.trim() === "") return null;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
 
 function ToolButton({ title, active = false, onClick, children, disabled = false }) {
   return (
@@ -30,6 +38,7 @@ function ToolButton({ title, active = false, onClick, children, disabled = false
 }
 
 export default function RichTextEditor({ value, onChange }) {
+  const [mediaPickerOpen, setMediaPickerOpen] = useState(false);
   const imageInputRef = useRef(null);
   const [sourceMode, setSourceMode] = useState(false);
   const [linkPickerOpen, setLinkPickerOpen] = useState(false);
@@ -55,19 +64,49 @@ export default function RichTextEditor({ value, onChange }) {
             width: {
               default: 100,
               parseHTML: (element) => {
+                const dataWidth = Number(element.getAttribute("data-width"));
+                if (Number.isFinite(dataWidth) && dataWidth > 0) {
+                  return Math.min(100, Math.max(20, dataWidth));
+                }
+
                 const styleWidth = element.style.width || "";
                 const parsed = Number.parseFloat(styleWidth);
-                if (styleWidth.includes("%") && Number.isFinite(parsed)) return Math.min(100, Math.max(20, parsed));
+                if (styleWidth.includes("%") && Number.isFinite(parsed)) {
+                  return Math.min(100, Math.max(20, parsed));
+                }
                 return 100;
               },
-              renderHTML: (attributes) => ({
-                "data-width": attributes.width,
-              }),
+              renderHTML: (attributes) => ({ "data-width": attributes.width }),
             },
             align: {
               default: "center",
               parseHTML: (element) => element.getAttribute("data-align") || "center",
               renderHTML: (attributes) => ({ "data-align": attributes.align }),
+            },
+            cropX: {
+              default: null,
+              parseHTML: (element) => readOptionalNumber(element, "data-crop-x"),
+              renderHTML: (attributes) => ({ "data-crop-x": attributes.cropX }),
+            },
+            cropY: {
+              default: null,
+              parseHTML: (element) => readOptionalNumber(element, "data-crop-y"),
+              renderHTML: (attributes) => ({ "data-crop-y": attributes.cropY }),
+            },
+            cropWidth: {
+              default: null,
+              parseHTML: (element) => readOptionalNumber(element, "data-crop-width"),
+              renderHTML: (attributes) => ({ "data-crop-width": attributes.cropWidth }),
+            },
+            cropHeight: {
+              default: null,
+              parseHTML: (element) => readOptionalNumber(element, "data-crop-height"),
+              renderHTML: (attributes) => ({ "data-crop-height": attributes.cropHeight }),
+            },
+            cropAspect: {
+              default: null,
+              parseHTML: (element) => readOptionalNumber(element, "data-crop-aspect"),
+              renderHTML: (attributes) => ({ "data-crop-aspect": attributes.cropAspect }),
             },
           };
         },
@@ -75,10 +114,61 @@ export default function RichTextEditor({ value, onChange }) {
           return ReactNodeViewRenderer(ImageNodeView);
         },
         renderHTML({ HTMLAttributes }) {
-          const width = Number(HTMLAttributes["data-width"]) || 100;
+          const width = Math.min(100, Math.max(20, Number(HTMLAttributes["data-width"]) || 100));
           const align = HTMLAttributes["data-align"] || "center";
-          const marginLeft = align === "right" || align === "center" ? "auto" : "0";
-          const marginRight = align === "left" || align === "center" ? "auto" : "0";
+          const marginLeft = align === "left" ? "0" : "auto";
+          const marginRight = align === "right" ? "0" : "auto";
+
+          const cropX = Number(HTMLAttributes["data-crop-x"]);
+          const cropY = Number(HTMLAttributes["data-crop-y"]);
+          const cropWidth = Number(HTMLAttributes["data-crop-width"]);
+          const cropHeight = Number(HTMLAttributes["data-crop-height"]);
+          const cropAspect = Number(HTMLAttributes["data-crop-aspect"]);
+          const hasCrop =
+            [cropX, cropY, cropWidth, cropHeight, cropAspect].every(Number.isFinite) &&
+            cropX >= 0 && cropY >= 0 &&
+            cropWidth > 0 && cropHeight > 0 && cropAspect > 0 &&
+            cropX + cropWidth <= 100.05 &&
+            cropY + cropHeight <= 100.05;
+
+          if (hasCrop) {
+            const frameStyle = [
+              "position: relative",
+              "display: block",
+              "overflow: hidden",
+              `width: ${width}%`,
+              "max-width: 100%",
+              `aspect-ratio: ${cropAspect}`,
+              "border-radius: 14px",
+              "margin-top: 1.5em",
+              "margin-bottom: 1.5em",
+              `margin-left: ${marginLeft}`,
+              `margin-right: ${marginRight}`,
+            ].join("; ");
+
+            const imageStyle = [
+              "position: absolute",
+              "display: block",
+              `width: ${(10000 / cropWidth).toFixed(4)}%`,
+              "max-width: none",
+              "height: auto",
+              `left: -${((cropX / cropWidth) * 100).toFixed(4)}%`,
+              `top: -${((cropY / cropHeight) * 100).toFixed(4)}%`,
+              "margin: 0",
+              "border-radius: 0",
+            ].join("; ");
+
+            return [
+              "figure",
+              {
+                class: "cms-image-crop-frame",
+                "data-crop-frame": "true",
+                style: frameStyle,
+              },
+              ["img", { ...HTMLAttributes, style: imageStyle }],
+            ];
+          }
+
           return ["img", {
             ...HTMLAttributes,
             style: `width: ${width}%; max-width: 100%; height: auto; display: block; margin-left: ${marginLeft}; margin-right: ${marginRight};`,
@@ -212,6 +302,7 @@ export default function RichTextEditor({ value, onChange }) {
           <ToolButton title="Insert link" active={editor.isActive("link")} onClick={addLink}><Link2 size={18} /></ToolButton>
           <ToolButton title="Remove link" disabled={!editor.isActive("link")} onClick={() => editor.chain().focus().unsetLink().run()}><Unlink size={18} /></ToolButton>
           <ToolButton title={uploading ? "Uploading image…" : "Insert image"} disabled={uploading} onClick={() => imageInputRef.current?.click()}><ImagePlus size={18} /></ToolButton>
+          <ToolButton title={uploading ? "Uploading image…" : "Insert image from Media Library"} disabled={uploading} onClick={() => setMediaPickerOpen(true)}><ImagePlus size={18} /></ToolButton>
           <ToolButton title="Insert table" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}><Table2 size={18} /></ToolButton>
           <span className="blog-editor-divider" />
           <ToolButton title="Align left" active={editor.isActive({ textAlign: "left" })} onClick={() => editor.chain().focus().setTextAlign("left").run()}><AlignLeft size={18} /></ToolButton>
@@ -258,6 +349,33 @@ export default function RichTextEditor({ value, onChange }) {
       {uploading && (
         <div className="border-t bg-blue-50 px-5 py-2 text-xs text-blue-800">Uploading image…</div>
       )}
+      <MediaPicker
+        open={mediaPickerOpen}
+        onClose={() => setMediaPickerOpen(false)}
+        onSelect={(image) => {
+          const imagePath = image.url || image.file_path || image.path;
+
+          if (!imagePath) {
+            window.alert("Image URL not found.");
+            return;
+          }
+
+          const src = /^https?:\/\//i.test(imagePath)
+            ? imagePath
+            : `${API.replace(/\/$/, "")}/${imagePath.replace(/^\//, "")}`;
+
+          editor
+            .chain()
+            .focus()
+            .setImage({
+              src,
+              alt: image.alt_text || image.original_name || "",
+            })
+            .run();
+
+          setMediaPickerOpen(false);
+        }}
+      />
       {linkPickerOpen && <InternalLinkPicker editor={editor} onClose={() => setLinkPickerOpen(false)} />}
     </div>
   );
