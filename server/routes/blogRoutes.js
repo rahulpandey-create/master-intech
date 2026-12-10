@@ -5,6 +5,7 @@ const upload = require("../middleware/blogUpload");
 
 // Admin routes must be declared before the public /:slug route.
 router.post("/admin/upload-image", auth, upload.single("image"), controller.uploadImage);
+router.get("/admin/internal-links", auth, controller.searchInternalLinks);
 router.post("/admin/preview", auth, controller.preview);
 router.get("/admin/all", auth, controller.listAdmin);
 router.get("/admin/:id", auth, controller.getAdmin);

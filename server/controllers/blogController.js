@@ -49,9 +49,37 @@ const safeContent = (value) =>
     allowedSchemesByTag: { img: ["http", "https"] },
     allowProtocolRelative: false,
     transformTags: {
-      a: sanitizeHtml.simpleTransform("a", { target: "_blank", rel: "noopener noreferrer" }),
+      a: (tagName, attribs) => {
+        const href = String(attribs.href || "");
+        const isExternal = /^https?:\/\//i.test(href);
+        return {
+          tagName,
+          attribs: {
+            ...attribs,
+            target: isExternal ? "_blank" : "_self",
+            rel: isExternal ? "noopener noreferrer" : "",
+          },
+        };
+      },
     },
   });
+
+const INTERNAL_STATIC_PAGES = [
+  { title: "Home", url: "/", type: "page" },
+  { title: "Journal", url: "/journal", type: "page" },
+  { title: "Portfolio", url: "/portfolio", type: "page" },
+  { title: "Services", url: "/services", type: "page" },
+  { title: "Contact Us", url: "/contact-us", type: "page" },
+  { title: "Explore", url: "/explore", type: "page" },
+  { title: "AI & Intelligent Automation", url: "/services/ai-intelligent-automation", type: "page" },
+  { title: "Custom Portal Development", url: "/services/custom-portal-development", type: "page" },
+  { title: "Web Application Development", url: "/services/web-application-development", type: "page" },
+  { title: "UI/UX & Product Design", url: "/services/ui-ux-product-design", type: "page" },
+  { title: "Digital Marketing", url: "/services/digital-marketing", type: "page" },
+  { title: "Cyber Security", url: "/services/cyber-security", type: "page" },
+  { title: "Startup Offer", url: "/startup-offer", type: "page" },
+  { title: "Thank You", url: "/thank-you", type: "page" },
+];
 
 function calculateReadTime(html) {
   const text = String(html || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
@@ -140,6 +168,30 @@ exports.uploadImage = (req, res) => {
     path: `/uploads/blogs/${req.file.filename}`,
     originalName: req.file.originalname,
   });
+};
+
+exports.searchInternalLinks = async (req, res, next) => {
+  try {
+    const search = clean(req.query.q, 120).toLowerCase();
+    const staticMatches = INTERNAL_STATIC_PAGES.filter((page) =>
+      !search || `${page.title} ${page.url}`.toLowerCase().includes(search)
+    );
+    const term = search ? `%${search}%` : "%";
+    const [blogRows] = await db.execute(
+      `SELECT title, slug FROM blogs
+       WHERE status = 'published' AND (? = '' OR title LIKE ? OR slug LIKE ? OR excerpt LIKE ?)
+       ORDER BY COALESCE(published_at, created_at) DESC, id DESC LIMIT 30`,
+      [search, term, term, term]
+    );
+    const blogLinks = blogRows.map((row) => ({
+      title: row.title,
+      url: `/journal/${encodeURIComponent(row.slug)}`,
+      type: "blog",
+    }));
+    return res.json({ success: true, links: [...staticMatches, ...blogLinks].slice(0, 50) });
+  } catch (error) {
+    next(error);
+  }
 };
 
 exports.listPublic = async (req, res, next) => {
