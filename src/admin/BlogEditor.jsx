@@ -170,51 +170,83 @@ export default function BlogEditor() {
     }
   }
 
+
   async function save(nextStatus = form.status) {
     setError("");
     setNotice("");
+
     if (!form.title.trim()) {
       setStep(0);
       setError("Add an article title before saving.");
       return;
     }
+
     if (form.schema_enabled && form.schema_mode === "custom") {
       const schemaValidation = validateJsonLd(form.schema_custom_json);
+
       if (!schemaValidation.valid) {
         setStep(3);
         setError(`Schema JSON-LD: ${schemaValidation.message}`);
         return;
       }
     }
+
     if (nextStatus === "published") {
       const missing = [];
+
       if (!form.excerpt.trim()) missing.push("short description");
       if (!form.content.replace(/<[^>]*>/g, " ").trim()) missing.push("article content");
       if (!form.featured_image) missing.push("featured image");
+
       if (missing.length) {
-        setStep(missing.includes("featured image") ? 1 : missing.includes("article content") ? 2 : 0);
+        setStep(
+          missing.includes("featured image")
+            ? 1
+            : missing.includes("article content")
+              ? 2
+              : 0
+        );
+
         setError(`Complete these details before publishing: ${missing.join(", ")}.`);
         return;
       }
+
       if (
         !window.confirm(
           `${edit ? "Update and publish" : "Publish"} this article? It will be visible on the public website.`
         )
-      )
+      ) {
         return;
+      }
     }
 
     setSaving(true);
-    const payload = { ...form, status: nextStatus, slug: slugify(form.slug || form.title) };
+
+    const payload = {
+      ...form,
+      status: nextStatus,
+      slug: slugify(form.slug || form.title),
+    };
+
     try {
-      const response = await adminRequest(edit ? `/api/blogs/admin/${id}` : "/api/blogs/admin", {
-        method: edit ? "PUT" : "POST",
-        body: JSON.stringify(payload),
-      });
+      const response = await adminRequest(
+        edit
+          ? `/api/blogs/admin/${id}/update`
+          : "/api/blogs/admin",
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }
+      );
+
       navigate("/admin/blogs", {
         replace: true,
         state: {
-          notice: response.message || (nextStatus === "published" ? "Article published." : "Draft saved."),
+          notice:
+            response.message ||
+            (nextStatus === "published"
+              ? "Article published."
+              : "Draft saved."),
         },
       });
     } catch (err) {
@@ -223,6 +255,7 @@ export default function BlogEditor() {
       setSaving(false);
     }
   }
+
 
   async function preview() {
     setError("");
@@ -465,11 +498,10 @@ export default function BlogEditor() {
           <button
             type="button"
             onClick={() => update("status", "draft")}
-            className={`rounded-2xl border p-5 text-left transition ${
-              form.status === "draft"
+            className={`rounded-2xl border p-5 text-left transition ${form.status === "draft"
                 ? "border-amber-400 bg-amber-50"
                 : "border-slate-200 bg-white hover:border-slate-300"
-            }`}
+              }`}
           >
             <span className="text-sm font-bold text-slate-900">Save as draft</span>
             <span className="mt-1 block text-sm text-slate-500">
@@ -479,11 +511,10 @@ export default function BlogEditor() {
           <button
             type="button"
             onClick={() => update("status", "published")}
-            className={`rounded-2xl border p-5 text-left transition ${
-              form.status === "published"
+            className={`rounded-2xl border p-5 text-left transition ${form.status === "published"
                 ? "border-green-500 bg-green-50"
                 : "border-slate-200 bg-white hover:border-slate-300"
-            }`}
+              }`}
           >
             <span className="text-sm font-bold text-slate-900">Publish article</span>
             <span className="mt-1 block text-sm text-slate-500">
@@ -504,9 +535,8 @@ export default function BlogEditor() {
             ].map(([label, complete]) => (
               <li key={label} className="flex items-center gap-2">
                 <span
-                  className={`grid h-5 w-5 place-items-center rounded-full ${
-                    complete ? "bg-green-100 text-green-700" : "bg-slate-200 text-slate-400"
-                  }`}
+                  className={`grid h-5 w-5 place-items-center rounded-full ${complete ? "bg-green-100 text-green-700" : "bg-slate-200 text-slate-400"
+                    }`}
                 >
                   {complete ? <Check size={13} /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
                 </span>
@@ -528,164 +558,163 @@ export default function BlogEditor() {
 
   return (
     <>
-    <MediaPicker open={mediaPickerOpen} onClose={() => setMediaPickerOpen(false)} onSelect={(item) => { update("featured_image", item.file_path); update("featured_image_alt", item.alt_text || item.original_name.replace(/\.[^.]+$/, "")); setFeaturedFile(null); setNotice("Image selected from Media Library."); }} />
-    <section className="mx-auto max-w-6xl">
-      <Link
-        to="/admin/blogs"
-        className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800"
-      >
-        <ChevronLeft size={16} /> Back to blogs
-      </Link>
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="text-sm font-semibold uppercase tracking-wider text-sky-700">Blog publishing</div>
-          <h1 className="mt-1 text-3xl font-bold text-slate-900">
-            {edit ? "Edit article" : "Create article"}
-          </h1>
-          <div className="mt-2 text-sm text-slate-500">
-            Work through each step, then save a draft or publish.
-          </div>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={preview}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <Eye size={16} /> Preview
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => save("draft")}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50"
-          >
-            <Save size={16} /> Save draft
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => save("published")}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0d0e0f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            <Send size={16} />{" "}
-            {saving ? "Saving…" : edit && form.status === "published" ? "Update & publish" : "Publish"}
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-      {notice && (
-        <div role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">
-          {notice}
-        </div>
-      )}
-
-      <nav
-        aria-label="Article creation steps"
-        className="mt-7 overflow-x-auto rounded-2xl border border-[#e8dfd1] bg-[#fbfaf7] p-2"
-      >
-        <div className="flex min-w-[800px] gap-1">
-          {steps.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => setStep(index)}
-                className={`flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-3 text-left transition ${
-                  step === index
-                    ? "bg-white text-sky-700 shadow-sm ring-1 ring-sky-200"
-                    : "text-slate-500 hover:bg-white/70"
-                }`}
-              >
-                <Icon size={18} className="shrink-0" />
-                <span className="min-w-0">
-                  <span className="block truncate text-xs font-bold sm:text-sm">
-                    {index + 1}. {item.label}
-                  </span>
-                  <span className="mt-0.5 hidden truncate text-[11px] text-slate-400 xl:block">
-                    {item.hint}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
-
-      <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-        {stepContent()}
-      </section>
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <button
-          type="button"
-          disabled={step === 0}
-          onClick={() => setStep((current) => Math.max(0, current - 1))}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-40"
+      <MediaPicker open={mediaPickerOpen} onClose={() => setMediaPickerOpen(false)} onSelect={(item) => { update("featured_image", item.file_path); update("featured_image_alt", item.alt_text || item.original_name.replace(/\.[^.]+$/, "")); setFeaturedFile(null); setNotice("Image selected from Media Library."); }} />
+      <section className="mx-auto max-w-6xl">
+        <Link
+          to="/admin/blogs"
+          className="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-slate-800"
         >
-          <ChevronLeft size={16} /> Previous
-        </button>
-        <span className="text-xs text-slate-400">
-          Step {step + 1} of {steps.length}
-        </span>
-        <button
-          type="button"
-          disabled={step === steps.length - 1}
-          onClick={() => setStep((current) => Math.min(steps.length - 1, current + 1))}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0d0e0f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
-        >
-          Next <ChevronRight size={16} />
-        </button>
-      </div>
-
-      {previewOpen && (
-        <div
-          className="fixed inset-0 z-[2000] overflow-y-auto bg-slate-950/70 p-4 sm:p-8"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Article preview"
-        >
-          <div className="mx-auto max-w-4xl rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b px-5 py-4">
-              <div>
-                <div className="text-xs font-bold uppercase tracking-wider text-sky-700">Preview</div>
-                <h2 className="mt-1 font-bold text-slate-900">{form.title || "Untitled article"}</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPreviewOpen(false)}
-                className="rounded-lg border px-3 py-2 text-sm font-semibold"
-              >
-                Close
-              </button>
+          <ChevronLeft size={16} /> Back to blogs
+        </Link>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-sm font-semibold uppercase tracking-wider text-sky-700">Blog publishing</div>
+            <h1 className="mt-1 text-3xl font-bold text-slate-900">
+              {edit ? "Edit article" : "Create article"}
+            </h1>
+            <div className="mt-2 text-sm text-slate-500">
+              Work through each step, then save a draft or publish.
             </div>
-            <article className="px-5 py-8 sm:px-12">
-              <div className="text-xs font-bold uppercase tracking-wider text-sky-700">{form.category}</div>
-              <h1 className="mt-3 text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
-                {form.title || "Untitled article"}
-              </h1>
-              <div className="mt-4 text-lg leading-8 text-slate-500">{form.excerpt}</div>
-              {previewImage && (
-                <img
-                  src={previewImage}
-                  alt={form.featured_image_alt}
-                  className="mt-8 max-h-[460px] w-full rounded-2xl object-cover"
-                />
-              )}
-              <div
-                className="blog-preview-content mt-8"
-                dangerouslySetInnerHTML={{ __html: previewContent }}
-              />
-            </article>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={preview}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <Eye size={16} /> Preview
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => save("draft")}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 disabled:opacity-50"
+            >
+              <Save size={16} /> Save draft
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => save("published")}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0d0e0f] px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              <Send size={16} />{" "}
+              {saving ? "Saving…" : edit && form.status === "published" ? "Update & publish" : "Publish"}
+            </button>
           </div>
         </div>
-      )}
-    </section>
+
+        {error && (
+          <div role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+        {notice && (
+          <div role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">
+            {notice}
+          </div>
+        )}
+
+        <nav
+          aria-label="Article creation steps"
+          className="mt-7 overflow-x-auto rounded-2xl border border-[#e8dfd1] bg-[#fbfaf7] p-2"
+        >
+          <div className="flex min-w-[800px] gap-1">
+            {steps.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => setStep(index)}
+                  className={`flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-3 text-left transition ${step === index
+                      ? "bg-white text-sky-700 shadow-sm ring-1 ring-sky-200"
+                      : "text-slate-500 hover:bg-white/70"
+                    }`}
+                >
+                  <Icon size={18} className="shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold sm:text-sm">
+                      {index + 1}. {item.label}
+                    </span>
+                    <span className="mt-0.5 hidden truncate text-[11px] text-slate-400 xl:block">
+                      {item.hint}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        <section className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+          {stepContent()}
+        </section>
+        <div className="mt-5 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={step === 0}
+            onClick={() => setStep((current) => Math.max(0, current - 1))}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-40"
+          >
+            <ChevronLeft size={16} /> Previous
+          </button>
+          <span className="text-xs text-slate-400">
+            Step {step + 1} of {steps.length}
+          </span>
+          <button
+            type="button"
+            disabled={step === steps.length - 1}
+            onClick={() => setStep((current) => Math.min(steps.length - 1, current + 1))}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0d0e0f] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+          >
+            Next <ChevronRight size={16} />
+          </button>
+        </div>
+
+        {previewOpen && (
+          <div
+            className="fixed inset-0 z-[2000] overflow-y-auto bg-slate-950/70 p-4 sm:p-8"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Article preview"
+          >
+            <div className="mx-auto max-w-4xl rounded-2xl bg-white shadow-2xl">
+              <div className="flex items-center justify-between border-b px-5 py-4">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-wider text-sky-700">Preview</div>
+                  <h2 className="mt-1 font-bold text-slate-900">{form.title || "Untitled article"}</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  className="rounded-lg border px-3 py-2 text-sm font-semibold"
+                >
+                  Close
+                </button>
+              </div>
+              <article className="px-5 py-8 sm:px-12">
+                <div className="text-xs font-bold uppercase tracking-wider text-sky-700">{form.category}</div>
+                <h1 className="mt-3 text-3xl font-bold leading-tight text-slate-900 sm:text-5xl">
+                  {form.title || "Untitled article"}
+                </h1>
+                <div className="mt-4 text-lg leading-8 text-slate-500">{form.excerpt}</div>
+                {previewImage && (
+                  <img
+                    src={previewImage}
+                    alt={form.featured_image_alt}
+                    className="mt-8 max-h-[460px] w-full rounded-2xl object-cover"
+                  />
+                )}
+                <div
+                  className="blog-preview-content mt-8"
+                  dangerouslySetInnerHTML={{ __html: previewContent }}
+                />
+              </article>
+            </div>
+          </div>
+        )}
+      </section>
     </>
   );
 }

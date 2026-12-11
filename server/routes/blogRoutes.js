@@ -11,6 +11,7 @@ router.get("/admin/all", auth, controller.listAdmin);
 router.get("/admin/:id", auth, controller.getAdmin);
 router.post("/admin", auth, controller.create);
 router.put("/admin/:id", auth, controller.update);
+router.post("/admin/:id/update", auth, controller.update);
 router.delete("/admin/:id", auth, controller.remove);
 
 router.get("/sitemap.xml", controller.sitemap);
