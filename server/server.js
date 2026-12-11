@@ -13,6 +13,10 @@ const mediaRoutes = require("./routes/mediaRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
+app.use((req, res, next) => {
+  console.log(`[REQUEST RECEIVED] ${req.method} ${req.originalUrl}`);
+  next();
+});
 app.set("trust proxy", 1);
 
 const allowedOrigins = [
