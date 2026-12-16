@@ -77,8 +77,8 @@ export default function DesignNav() {
           PORTFOLIO
         </Link>
 
-        <Link to="/journals" className="design-nav-blogs-mobile" onClick={closeMenu}>
-          <img src={journal} alt="book" /> JOURNALS
+        <Link to="/journal" className="design-nav-blogs-mobile" onClick={closeMenu}>
+          <img src={journal} alt="book" /> JOURNAL
         </Link>
 
       </div>
