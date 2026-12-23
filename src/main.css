@@ -3000,7 +3000,7 @@ img.bord5 {
   }
 
   .word-track div {
-    font-size: 36px;
+    font-size: 32px;
   }
 
   .ratings {
@@ -9457,7 +9457,7 @@ a.service-detail-link {
 
 .contact-us-hero {
   position: relative;
-  min-height: 760px;
+  min-height: 500px;
   display: flex;
   align-items: center;
   overflow: hidden;
@@ -9517,7 +9517,7 @@ a.service-detail-link {
   position: relative;
   z-index: 2;
   max-width: 900px;
-  padding-top: 85px;
+  padding-top: 124px;
   padding-bottom: 80px;
   text-align: center;
 }
@@ -9609,7 +9609,7 @@ a.service-detail-link {
   height: 14px;
   object-fit: contain;
   position: relative;
-  top: 2px;
+  top: 1px;
 }
 
 .contact-us-primary-btn:hover,
@@ -10248,7 +10248,7 @@ a.contact-us-info-card.page-reveal.is-visible {
   .contact-us-information,
   .contact-us-form-section,
   .contact-us-faq-section {
-    padding: 72px 0;
+    padding: 32px 0;
   }
 
   .contact-us-info-grid {
@@ -10281,7 +10281,7 @@ a.contact-us-info-card.page-reveal.is-visible {
 
   .contact-us-final-inner {
     min-height: 360px;
-    padding: 70px 0;
+    padding: 38px 0;
   }
 }
 
@@ -10311,7 +10311,7 @@ a.contact-us-info-card.page-reveal.is-visible {
   .contact-us-section-heading h2,
   .contact-us-form-intro h2,
   .contact-us-final-inner h2 {
-    font-size: 30px;
+    font-size: 28px;
   }
 
   .contact-us-info-card {
@@ -10338,12 +10338,12 @@ a.contact-us-info-card.page-reveal.is-visible {
 
   .contact-us-faq summary {
     padding: 19px 46px 19px 18px;
-    font-size: 14px;
+    font-size: 18px;
   }
 
   .contact-us-faq>p {
     padding: 0 18px 20px;
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 
