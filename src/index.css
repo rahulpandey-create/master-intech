@@ -125,16 +125,45 @@ dialog.ti-widget-lightbox.ti-long-scroll {
   overscroll-behavior: contain !important;
   -webkit-overflow-scrolling: touch;
 }
-.ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-widget-container .ti-name {
-    font-weight: 600;
-    font-size: 16px;
-    overflow: hidden;
-    padding-right: 25px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: #fff !important;
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-widget-container
+  .ti-name {
+  font-weight: 600;
+  font-size: 16px;
+  overflow: hidden;
+  padding-right: 25px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff !important;
 }
-.ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-rating-text, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-rating-text strong:not(.ti-rating-large), .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-rating-text strong a, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-rating-text strong span, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-rating-text span strong, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-rating-text span, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-footer, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-footer strong:not(.ti-rating-large), .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-footer span, .ti-widget[data-layout-id='6'][data-set-id='light-background'] .ti-footer strong a {
-    font-size: 15px;
-    color: #ffffff !important;
+.ti-widget[data-layout-id="6"][data-set-id="light-background"] .ti-rating-text,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-rating-text
+  strong:not(.ti-rating-large),
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-rating-text
+  strong
+  a,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-rating-text
+  strong
+  span,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-rating-text
+  span
+  strong,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-rating-text
+  span,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"] .ti-footer,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-footer
+  strong:not(.ti-rating-large),
+.ti-widget[data-layout-id="6"][data-set-id="light-background"] .ti-footer span,
+.ti-widget[data-layout-id="6"][data-set-id="light-background"]
+  .ti-footer
+  strong
+  a {
+  font-size: 15px;
+  color: #ffffff !important;
 }
