@@ -11,6 +11,14 @@ import "swiper/css";
 import "swiper/css/pagination";
 
 /* =========================================================
+   FEATURE FLAG & TRUSTINDEX CONFIG
+========================================================= */
+
+const USE_TRUSTINDEX = true; // Set to false to restore the original Swiper reviews
+const TRUSTINDEX_SRC =
+  "https://cdn.trustindex.io/loader.js?7326ec38827734413c76035c137";
+
+/* =========================================================
    CLIENT DATA
 ========================================================= */
 
@@ -77,6 +85,7 @@ export default function Feedback({ variant = "default" }) {
   const videoRef = useRef(null);
   const imageRefs = useRef({});
   const animationRef = useRef(false);
+  const trustindexHostRef = useRef(null);
 
   const activeClient = floatingClients[2];
 
@@ -107,6 +116,41 @@ export default function Feedback({ variant = "default" }) {
     }
   };
 
+  useEffect(() => {
+    const syncLenisWithLightbox = () => {
+      const openDialog = document.querySelector(
+        "dialog.ti-widget-lightbox[open], .ti-widget-lightbox.ti-widget-lightbox-appeared"
+      );
+      const lenis = window.lenis;
+
+      if (openDialog) {
+        openDialog.setAttribute("data-lenis-prevent", "");
+        openDialog
+          .querySelectorAll(
+            ".ti-widget-lightbox-inner, .ti-widget-lightbox-review-container"
+          )
+          .forEach((el) => el.setAttribute("data-lenis-prevent", ""));
+        lenis?.stop?.();
+      } else {
+        lenis?.start?.();
+      }
+    };
+
+    syncLenisWithLightbox();
+
+    const observer = new MutationObserver(syncLenisWithLightbox);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open", "class"],
+    });
+
+    return () => {
+      observer.disconnect();
+      window.lenis?.start?.();
+    };
+  }, []);
   /* =========================================================
      STOP VIDEO WHEN ACTIVE CLIENT CHANGES
   ========================================================= */
@@ -137,6 +181,29 @@ export default function Feedback({ variant = "default" }) {
     observer.observe(section);
 
     return () => observer.disconnect();
+  }, [isReviewsOnly]);
+
+  /* =========================================================
+     TRUSTINDEX WIDGET LOADER
+  ========================================================= */
+
+  useEffect(() => {
+    if (!USE_TRUSTINDEX) return;
+
+    const host = trustindexHostRef.current;
+    if (!host) return;
+
+    if (!host.querySelector('script[src*="cdn.trustindex.io/loader.js"]')) {
+      const script = document.createElement("script");
+      script.src = TRUSTINDEX_SRC;
+      script.async = true;
+      script.defer = true;
+      host.appendChild(script);
+    }
+
+    if (typeof window.renderTrustindexWidgets === "function") {
+      window.renderTrustindexWidgets();
+    }
   }, [isReviewsOnly]);
 
   /* =========================================================
@@ -323,24 +390,24 @@ export default function Feedback({ variant = "default" }) {
       }`}
     >
       <div className="section-shell feedback-grid">
-       {/* FLOATING CLIENT IMAGES — HOME PAGE ONLY */}
+        {/* FLOATING CLIENT IMAGES — HOME PAGE ONLY */}
 
-{!isReviewsOnly && (
-  <div className="floating-people" data-reveal>
-    {floatingClients.map((client, index) => (
-      <img
-        key={client.id}
-        ref={(element) => {
-          imageRefs.current[client.id] = element;
-        }}
-        src={client.image}
-        alt={client.name}
-        className={`bord${index + 1}`}
-        onClick={() => activateClient(client)}
-      />
-    ))}
-  </div>
-)}
+        {!isReviewsOnly && (
+          <div className="floating-people" data-reveal>
+            {floatingClients.map((client, index) => (
+              <img
+                key={client.id}
+                ref={(element) => {
+                  imageRefs.current[client.id] = element;
+                }}
+                src={client.image}
+                alt={client.name}
+                className={`bord${index + 1}`}
+                onClick={() => activateClient(client)}
+              />
+            ))}
+          </div>
+        )}
 
         {/* MAIN TESTIMONIAL MEDIA - HOME PAGE ONLY */}
 
@@ -433,39 +500,43 @@ export default function Feedback({ variant = "default" }) {
             <h2>Client’s Feedback</h2>
           </div>
 
-          <Swiper
-            modules={[Pagination, Autoplay]}
-            slidesPerView={1}
-            spaceBetween={0}
-            loop={true}
-            speed={700}
-            initialSlide={0}
-            autoplay={{
-              delay: 8000,
-              disableOnInteraction: false,
-              pauseOnMouseEnter: false,
-            }}
-            onSlideChange={handleFeedbackSwiperChange}
-            pagination={{ clickable: true }}
-            className="feedback-swiper"
-          >
-            {clients.map((client) => (
-              <SwiperSlide key={client.id}>
-                <div className="feedback-review">
-                  <div className="feedback-reviewer">
-                    <h2>{client.name}</h2>
-                    <span>{client.role}</span>
-                  </div>
+          {USE_TRUSTINDEX ? (
+            <div ref={trustindexHostRef} className="trustindex-widget-slot" />
+          ) : (
+            <Swiper
+              modules={[Pagination, Autoplay]}
+              slidesPerView={1}
+              spaceBetween={0}
+              loop={true}
+              speed={700}
+              initialSlide={0}
+              autoplay={{
+                delay: 8000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: false,
+              }}
+              onSlideChange={handleFeedbackSwiperChange}
+              pagination={{ clickable: true }}
+              className="feedback-swiper"
+            >
+              {clients.map((client) => (
+                <SwiperSlide key={client.id}>
+                  <div className="feedback-review">
+                    <div className="feedback-reviewer">
+                      <h2>{client.name}</h2>
+                      <span>{client.role}</span>
+                    </div>
 
-                  <div className="feedback-stars">
-                    ★ ★ ★ ★ ★
-                  </div>
+                    <div className="feedback-stars">
+                      ★ ★ ★ ★ ★
+                    </div>
 
-                  <p>“{client.review}”</p>
-                </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
+                    <p>“{client.review}”</p>
+                  </div>
+                </SwiperSlide>
+              ))}
+            </Swiper>
+          )}
 
           {/* GOOGLE REVIEWS BUTTON */}
 

@@ -187,13 +187,15 @@ function AppContent() {
     // 1. LENIS SMOOTH SCROLL
     // ==========================================
 
-    const lenis = new Lenis({
+   const lenis = new Lenis({
       duration: 1.4,
       smoothWheel: true,
       syncTouch: true,
+      prevent: (node) => Boolean(node.closest?.(".ti-widget-lightbox")),
     });
 
     lenisRef.current = lenis;
+    window.lenis = lenis;
 
     let animationFrame;
 
@@ -275,6 +277,9 @@ function AppContent() {
       );
 
       cancelAnimationFrame(animationFrame);
+      if (window.lenis === lenis) {
+        delete window.lenis;
+      }
       lenis.destroy();
       lenisRef.current = null;
     };

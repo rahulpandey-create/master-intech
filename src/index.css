@@ -99,3 +99,29 @@ textarea {
     align-items: center;
   }
 }
+
+html:has(.ti-widget-lightbox[open]),
+body:has(.ti-widget-lightbox[open]) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+dialog.ti-widget-lightbox.ti-long-scroll {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  z-index: 999999 !important;
+}
+
+.ti-widget-lightbox.ti-long-scroll .ti-widget-lightbox-inner,
+.ti-widget-lightbox.ti-long-scroll .ti-widget-lightbox-review-container {
+  height: 100% !important;
+  max-height: 100vh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
+}
